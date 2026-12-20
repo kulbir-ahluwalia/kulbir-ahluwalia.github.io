@@ -763,7 +763,44 @@
                     </div>
                 </div>
 
-                <!-- exploration-loop-cards: taken down 20 December 2026; they return from a new run -->
+                <div class="col-lg-4 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
+                        <h4>A scripted mapping drive that leaves the rock field</h4>
+                        <video class="ta-video" controls muted loop playsinline preload="none" width="960" height="540"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.jpg"
+                               aria-label="Reference solution, Part B: the Husky and UR3 drive a scripted route of six straight legs and turns in the Mars world in Gazebo Harmonic, starting among the rocks and ending on open ground">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.gif" width="640" height="360" loading="lazy" alt="Reference solution, Part B: the Husky and UR3 drive a scripted route of six straight legs and turns in the Mars world in Gazebo Harmonic, starting among the rocks and ending on open ground">
+                        </video>
+                        <p class="mt-2 mb-1">No planner here: the robot follows a fixed script of six legs, each 40 s forward at 0.35 m/s followed by a 10.5 s turn at 0.5 rad/s, while SLAM Toolbox maps from the 2D lidar. The script does not bring it back: the turns come out larger than commanded, and after 87.0 m the robot is 22.5 m from where it started. From the third leg on it is far from every rock, which is what the next two cards show. Video at 10x simulation time.</p>
+                        <p class="small mb-0">Mars world of the 15-waypoint mission (the world file sets gravity to 3.721 m/s&sup2;). The drive takes 311.6 s of simulation time, with the simulation running at about 0.94 of real time. Each turn is commanded as 300.8 degrees and measures 309 to 314 degrees by ground truth. SLAM Toolbox takes its motion prior from the wheel-odometry transform of the Husky's diff-drive controller; an EKF ran beside it and was recorded, and SLAM Toolbox did not use it. The robot's footprint stays at least 1.84 m from every obstacle (a 2D check on the ground-truth path, not a contact sensor). Web video 31.5 s, 960 x 540, 30 fps. <a href="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.gif">GIF version (first 90 s of simulation time)</a></p>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
+                        <h4>Watching the map grow</h4>
+                        <video class="ta-video" controls muted loop playsinline preload="none" width="960" height="1164"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.jpg"
+                               aria-label="Reference solution, Part B: the SLAM Toolbox occupancy grid grows from the first scan to the final map">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.gif" width="600" height="728" loading="lazy" alt="Reference solution, Part B: the SLAM Toolbox occupancy grid grows from the first scan to the final map">
+                        </video>
+                        <p class="mt-2 mb-1">The occupancy grid of that drive, one frame per <code>/map</code> message in its rosbag (179 map updates), from the first scan to the final map (white: free space, black: obstacle edges, grey: unknown). The final map is held for 2 s. About 23x simulation time.</p>
+                        <p class="small mb-0"><a href="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.gif">GIF version (2x the video's speed)</a></p>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
+                        <h4>The finished map</h4>
+                        <a href="../../images/cs498gc/a4_ta_demos/a4_ref_part2_saved_occupancy_map.png"><img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_saved_occupancy_map.png" width="703" height="852" loading="lazy" alt="Final 2D occupancy map of the Mars world from the Part B reference solution"></a>
+                        <p class="mt-2 mb-0">The map saved with the Nav2 map saver at the end of the drive: 703 x 852 cells at 0.05 m per cell, about 35.2 m x 42.6 m (white: free, black: obstacles, grey: unknown). Each of the world's nine obstacles appears once, at its place; two rocks 0.7 m apart share one outline. The lower part of the map is open ground with nothing for the lidar to hit: for 133 s of the drive the nearest obstacle is more than 20 m away, close to the lidar's 25 m range, and almost half of all scans (2,232 of 4,721) return fewer than 20 of their 810 beams, so the free space there is drawn in streaks. Over the whole drive the SLAM pose is 0.56 m RMSE from ground truth (maximum 0.95 m).</p>
+                    </div>
+                </div>
             </div>
 
             <h3 class="ref-subhead" id="ref-part-b-bonus">Part B bonus: dust storm and race lap</h3>
@@ -977,6 +1014,11 @@
                             <td>15 of 15 waypoints reached; ground-truth distance to the goal at arrival 0.256 m mean (max 0.395 m); 387.3 s rosbag (wall-clock)</td>
                         </tr>
                         <tr>
+                            <td>Part B: scripted mapping drive (Mars world)</td>
+                            <td>Mars world; SLAM Toolbox on lidar and wheel odometry, a scripted six-leg drive with no planner; an EKF ran beside the stack and was recorded, not used by SLAM</td>
+                            <td>703 x 852 cell map at 0.05 m per cell with each of the 9 obstacles once; 179 <code>/map</code> updates; 87.0 m driven in 311.6 s of simulation time; SLAM pose 0.56 m RMSE from ground truth (max 0.95 m)</td>
+                        </tr>
+                        <tr>
                             <td>Part B bonus: dust storm</td>
                             <td>The same route in a clear and a dust-storm Mars world (particle emitters, degraded lidar and camera); SLAM Toolbox</td>
                             <td>Trajectory error 0.060 m RMSE (clear) versus 0.636 m (storm), one sample (a repeat gave 0.062 m and 0.505 m); 0 versus 8.37 m&sup2; of phantom obstacles inside the 23 x 19 m evaluation window</td>
@@ -1013,10 +1055,10 @@
                     <li>Dust storm: the result is one sample; a repeat on a second computer gave 0.505 m RMSE in the storm.</li>
                     <li>Race lap: "touches nothing" and "0 contacts" now read as a 2D footprint check; the 3.95 m odometry error is one heading event at the start line, not gradual drift; the first gate set comes from the reference solution's first race script, not from a published gate list.</li>
                     <li>Rover credit: the Perseverance model is a community Gazebo Fuel model by peci1, built from NASA 3D assets and licensed CC BY 4.0; the page called it NASA's model.</li>
-                    <li>Exploration loop: the three cards of the scripted exploration loop (the drive, the growing map and the saved map) and their Key results row were taken down, because their early test run produced an inaccurate map; a new run is planned to replace them.</li>
+                    <li>Exploration loop: its three cards showed an early test run whose map was inaccurate; they now show a new run of the same script, with its limits stated.</li>
                     <li>Media labels: the 3D grid, dust-storm and race-lap videos and the 4D top-down still were re-rendered with corrected labels.</li>
                     <li>A link to an unfinished draft page was removed.</li>
-                    <li>No measured result changed. In the Key results table, the exploration-loop row was removed with its cards and the 4D row now gives the full range of gate values instead of two values. The race lap's mean speed is now printed rounded, as 0.45 m/s (it was 0.446 m/s).</li>
+                    <li>Apart from the exploration loop, now shown from a new run, no measured result changed. In the Key results table, the exploration-loop row now gives the new run's results, and the 4D row now gives the full range of gate values instead of two values. The race lap's mean speed is now printed rounded, as 0.45 m/s (it was 0.446 m/s).</li>
                 </ul>
             </div>
 
@@ -1482,7 +1524,7 @@ transform_timeout = 5.0  # Increase from default 1.0</code>
                             <ul>
                                 <li><a href="#ref-thanksgiving">Mars Thanksgiving world: a flyover of the base and the dinner table</a></li>
                                 <li><a href="#ref-part-a">Part A: Husky + UR3 drive, arm and gripper</a></li>
-                                <li><a href="#ref-part-b">Part B: waypoint missions with live SLAM (Mars Thanksgiving world in RViz and Gazebo, and the Mars world)</a></li>
+                                <li><a href="#ref-part-b">Part B: waypoint missions with live SLAM (Mars Thanksgiving world in RViz and Gazebo, and the Mars world), a scripted mapping drive, its map growing and the saved map</a></li>
                                 <li><a href="#ref-part-b-bonus">Part B bonus: SLAM in a dust storm and a timed race lap</a></li>
                                 <li><a href="#ref-ec-3d">Extra credit: 3D reconstruction from RGB frames, five models against ground truth</a></li>
                                 <li><a href="#ref-ec-4d">Extra credit: 4D dynamic reconstruction</a></li>

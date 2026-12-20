@@ -470,13 +470,13 @@
                         <li><strong>Sensors:</strong>
                             <ul>
                                 <li>2D lidar (the SLAM input in the reference solution)</li>
-                                <li>Stereo camera with a depth image</li>
+                                <li>Stereo camera with a depth image (on the reference solution's robot; extra-credit Option A asked for an RGB-D camera)</li>
                                 <li>IMU</li>
                             </ul>
                         </li>
-                        <li><strong>SLAM:</strong> 2D SLAM from the laser scanner in Part B (the reference solution uses SLAM Toolbox); RTAB-Map with the camera was extra-credit Option A</li>
+                        <li><strong>SLAM:</strong> the Part B requirements on the Assignments page asked for 2D mapping with the laser scanner (the reference solution uses SLAM Toolbox); RTAB-Map with an RGB-D camera was extra-credit Option A</li>
                     </ul>
-                    <p class="small mb-0"><em>Corrected 20 December 2026. The Fall 2025 version of this list named an RGB-D camera for visual SLAM and RTAB-Map or a custom implementation; the Part B handout asked for 2D SLAM from the laser scanner.</em></p>
+                    <p class="small mb-0"><em>Corrected 20 December 2026. The Fall 2025 version of this list named an RGB-D camera for visual SLAM, a LiDAR for terrain mapping, an IMU for orientation in low gravity, and RTAB-Map or a custom implementation for SLAM. The sensors listed now are those of the reference solution's robot; the Part B requirements on the Assignments page asked for 2D mapping with the laser scanner.</em></p>
                 </div>
             </div>
         </div>
@@ -522,7 +522,7 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard</code>
 
         <div class="feature-card">
             <i class="fas fa-tasks feature-icon"></i>
-            <h3>Required Tasks (75 points; see the <a href="slaming_mars.html#part-b-rubric">Part B rubric</a>)</h3>
+            <h3>Required Tasks (75 points; see the <a href="slaming_mars.html#part-b-rubric">Part B page text on the SLAM-ing Mars page</a>)</h3>
             <ol>
                 <li><strong>Basic Navigation (15 pts):</strong> Navigate through Mars crater field</li>
                 <li><strong>Sample Collection (15 pts):</strong> Use manipulator to collect Mars rocks</li>

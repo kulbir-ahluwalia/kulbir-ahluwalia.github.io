@@ -1015,7 +1015,7 @@
                     <li>Rover credit: the Perseverance model is a community Gazebo Fuel model by peci1, built from NASA 3D assets and licensed CC BY 4.0; the page called it NASA's model.</li>
                     <li>Exploration loop: the three cards of the scripted exploration loop (the drive, the growing map and the saved map) and their Key results row were taken down, because their early test run produced an inaccurate map; a new run is planned to replace them.</li>
                     <li>A link to an unfinished draft page was removed.</li>
-                    <li>Fall 2025 archive tabs: the Quick Start, the robot configuration list, the Mars world install block, the setup steps and one dust-storm tip were corrected, and the Part B metrics table and submission list are marked as page text, not the grading rubric; each changed block now carries a dated line that says what the Fall 2025 text said.</li>
+                    <li>Fall 2025 archive tabs: the Quick Start, the robot configuration list, the Mars world install block and the setup steps were corrected, one dust-storm tip was reworded, and the Part B metrics table and submission list are marked as page text, not the grading rubric; each block changed on this date carries a dated line that says what the Fall 2025 text said, except the Part B card, whose bonus sentence now says that its +10 points are the Mars Environment bonus listed on the Assignments page, not the dust-storm card. Other blocks of these tabs were edited after Fall 2025 without such a line, so the tabs are not a verbatim copy of the Fall 2025 page.</li>
                     <li>No measured result changed. In the Key results table, the exploration-loop row was removed with its cards and the 4D row now gives the full range of gate values instead of two values. The race lap's mean speed is now printed rounded, as 0.45 m/s (it was 0.446 m/s).</li>
                 </ul>
             </div>
@@ -1027,11 +1027,11 @@
             <h4><i class="fas fa-rocket"></i> Quick Start</h4>
             <p class="mb-2">Fall 2025 starting points (archive, not a tested recipe):</p>
             <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <span class="badge bg-primary fs-6 p-2">1. Port the Husky + UR3 to ROS 2</span>
+                <span class="badge bg-primary fs-6 p-2">1. A Husky + UR3 running in ROS 2</span>
                 <span class="badge bg-primary fs-6 p-2">2. Pick a Mars world</span>
                 <span class="badge bg-primary fs-6 p-2">3. Launch, drive, record</span>
             </div>
-            <p class="small mt-3 mb-0"><em>Corrected 20 December 2026. In Fall 2025 this box read "Get started with Mars exploration in 3 steps: 1. Clone Husky UR3, 2. Install Mars Worlds, 3. Launch Simulation". As written, these steps do not give a Husky + UR3 in ROS 2: the Husky + UR3 simulator the course pointed to is a ROS 1 catkin repository, and porting it to ROS 2 was part of the assignment.</em></p>
+            <p class="small mt-3 mb-0"><em>Corrected 20 December 2026. In Fall 2025 this box read "Get started with Mars exploration in 3 steps" and listed "Clone Husky UR3", "Install Mars Worlds" and "Launch Simulation". These steps cannot be followed from this page: the public Husky + UR3 simulator that the course pages link is a ROS 1 catkin repository (the Assignments page links it with the label "ROS1 to ROS2 adaptation"), and the two repositories that the Fall 2025 Setup tab cloned are not on GitHub today. Course material given only to enrolled students is not described here.</em></p>
         </div>
 
         <!-- Navigation Tabs -->
@@ -1093,13 +1093,13 @@
                                 <li><strong>Sensors:</strong>
                                     <ul>
                                         <li>2D lidar (the SLAM input in the reference solution)</li>
-                                        <li>Stereo camera with a depth image</li>
+                                        <li>Stereo camera with a depth image (on the reference solution's robot; extra-credit Option A asked for an RGB-D camera)</li>
                                         <li>IMU</li>
                                     </ul>
                                 </li>
-                                <li><strong>SLAM:</strong> 2D SLAM from the laser scanner in Part B (the reference solution uses SLAM Toolbox); RTAB-Map with the camera was extra-credit Option A</li>
+                                <li><strong>SLAM:</strong> the Part B requirements on the Assignments page asked for 2D mapping with the laser scanner (the reference solution uses SLAM Toolbox); RTAB-Map with an RGB-D camera was extra-credit Option A</li>
                             </ul>
-                            <p class="small mb-0"><em>Corrected 20 December 2026. The Fall 2025 version of this list named an RGB-D camera for visual SLAM, a LiDAR for terrain mapping, an IMU for orientation in low gravity, and RTAB-Map or a custom implementation for SLAM; the Part B handout asked for 2D SLAM from the laser scanner.</em></p>
+                            <p class="small mb-0"><em>Corrected 20 December 2026. The Fall 2025 version of this list named an RGB-D camera for visual SLAM, a LiDAR for terrain mapping, an IMU for orientation in low gravity, and RTAB-Map or a custom implementation for SLAM. The sensors listed now are those of the reference solution's robot; the Part B requirements on the Assignments page asked for 2D mapping with the laser scanner.</em></p>
                         </div>
                     </div>
 
@@ -1180,7 +1180,8 @@
                         <code># Clone the Mars worlds + dual-robot SLAM explorer repository
 # (fork of itsyashk/ros2-dual-robot-slam-explorer; rubric v11 recommends the Mars Thanksgiving World instead)
 # It has two differential-drive robots of its own. Its README says ROS 2 Humble or later;
-# it depends on gazebo_ros (Gazebo Classic), not on the ros-gz packages of Gazebo Harmonic
+# it depends on gazebo_ros (Gazebo Classic), which is released for ROS 2 Humble and not for ROS 2 Jazzy,
+# and not on the ros-gz packages of Gazebo Harmonic
 cd ~/assignment4_ws/src
 git clone https://github.com/kulbir-ahluwalia/ros2-dual-robot-slam-explorer.git
 
@@ -1192,14 +1193,14 @@ rosdep install --from-paths src --ignore-src -r -y
 colcon build
 source install/setup.bash</code>
                     </div>
-                    <p class="small mb-0"><em>Corrected 20 December 2026. In Fall 2025 this block cloned kulbir-ahluwalia/mars_gazebo_worlds, a repository not found on GitHub, and LRCJ/GazeboMarsRover2 into ~/ros2_ws. A later edit replaced them with the dual-robot SLAM explorer repository and installed the ros-gz packages, which do not provide the gazebo_ros (Gazebo Classic) package that this repository depends on.</em></p>
+                    <p class="small mb-0"><em>Archive text, not a tested recipe. Corrected 20 December 2026. In Fall 2025 this block cloned kulbir-ahluwalia/mars_gazebo_worlds, a repository that is not on GitHub today, and LRCJ/GazeboMarsRover2 into ~/ros2_ws. A later edit replaced them with the dual-robot SLAM explorer repository and installed the ros-gz packages, which do not provide the gazebo_ros (Gazebo Classic) package that this repository depends on. gazebo_ros is released for ROS 2 Humble and not for ROS 2 Jazzy, so the Jazzy workspace of the Setup tab has no gazebo_ros package to install. The commands above were not run for this correction.</em></p>
                 </div>
             </div>
 
             <!-- Setup & Installation Tab -->
             <div class="tab-pane fade" id="setup" role="tabpanel" aria-labelledby="setup-tab" tabindex="0">
                 <h2 class="section-header">Complete Setup & Installation</h2>
-                <p class="small"><em>Archive of the Fall 2025 setup notes, with later edits; not a tested recipe. Corrected 20 December 2026. In Fall 2025, Step 1 read "Configure ROS2 Jazzy/Humble with Gazebo Harmonic", and Step 2 cloned kulbir-ahluwalia/husky_ur3_simulation and kulbir-ahluwalia/mars_gazebo_worlds, two repositories not found on GitHub; a later edit put husky_ur3_simulator, a ROS 1 catkin repository, into the ROS 2 workspace instead. Porting the Husky + UR3 to ROS 2 was part of the assignment, and the reference solution's ROS 2 packages are not public. The optional dual-robot repository depends on Gazebo Classic (gazebo_ros), not on Gazebo Harmonic.</em></p>
+                <p class="small"><em>Archive of the Fall 2025 setup notes, with later edits; not a tested recipe. Corrected 20 December 2026. In Fall 2025, Step 1 read "Configure ROS2 Jazzy/Humble with Gazebo Harmonic", and Step 2 cloned kulbir-ahluwalia/husky_ur3_simulation and kulbir-ahluwalia/mars_gazebo_worlds, two repositories that are not on GitHub today; a later edit put husky_ur3_simulator, a ROS 1 catkin repository, into the ROS 2 workspace instead. The public Husky + UR3 simulator is ROS 1 code (the Assignments page links it with the label "ROS1 to ROS2 adaptation"), and the reference solution's ROS 2 packages are not public; course material given only to enrolled students is not described here. The optional dual-robot repository depends on Gazebo Classic (gazebo_ros), which is released for ROS 2 Humble and not for ROS 2 Jazzy, the distribution that Step 1 sources.</em></p>
 
                 <div class="alert-info-mars">
                     <h5>Prerequisites</h5>
@@ -1234,7 +1235,7 @@ git clone https://github.com/kulbir-ahluwalia/husky_ur3_simulator.git ~/husky_ur
 cd ~/assignment4_ws/src
 git clone https://github.com/kulbir-ahluwalia/ros2-dual-robot-slam-explorer.git</code>
                             </div>
-                            <p class="small mb-0"><code>husky_ur3_simulator</code> is a fork of QualiaT/husky_ur3_simulator (MIT licence): the ROS 1 Noetic reference (branch <code>noetic-devel</code>, catkin packages). The assignment asked students to adapt it to ROS 2; its packages are not ROS 2 packages. The ROS 2 packages of the reference solution are not public.</p>
+                            <p class="small mb-0"><code>husky_ur3_simulator</code> is a fork of QualiaT/husky_ur3_simulator (MIT licence): the ROS 1 Noetic reference (branch <code>noetic-devel</code>, catkin packages). The Assignments page links it with the label "ROS1 to ROS2 adaptation"; its packages are not ROS 2 packages. The ROS 2 packages of the reference solution are not public.</p>
                         </div>
                     </div>
 
@@ -1296,7 +1297,7 @@ source install/setup.bash</code>
                     <i class="fas fa-tasks feature-icon"></i>
                     <h3>Assignment 4 Part B: Mars SLAM Challenge (75 points)</h3>
                     <p>Part B covered sensor fusion (EKF), path planning with obstacle avoidance, 2D SLAM, full-system integration, and a technical report.</p>
-                    <p class="mb-0"><strong>Total: 75 points</strong> (Gradescope), plus the Mars Challenge bonus (+10 points) below. Part B became optional extra credit on December 7, 2025; rubric v11 (December 8, 2025) offers up to +35 bonus points.</p>
+                    <p class="mb-0"><strong>Total: 75 points</strong> (Gradescope), plus the Mars Challenge bonus (+10 points; the Mars Environment bonus listed on the Assignments page, not the dust-storm card below). Part B became optional extra credit on December 7, 2025; rubric v11 (December 8, 2025) offers up to +35 bonus points.</p>
                 </div>
 
                 <div class="feature-card mt-4">
@@ -1308,7 +1309,7 @@ source install/setup.bash</code>
 
                 <div class="feature-card mt-4">
                     <h3>Performance Metrics</h3>
-                    <p class="small"><em>Archive note. Corrected 20 December 2026. This table, the dust-storm bonus above and the submission list below have been on this page since Fall 2025; they are not the grading rubric. The rubric PDFs of that semester (v3-6 and v11) used a different point breakdown and asked for a 4-page report, and the handout's 10-point bonus was for completing the tasks in the Mars environment, with a race track challenge. A later edit added a line under this table saying that these points were part of the 75-point Part B total; that line is corrected below.</em></p>
+                    <p class="small"><em>Archive note. Corrected 20 December 2026. This table, the dust-storm bonus above and the submission list below have been on this page since Fall 2025; they are not the grading rubric. The rubric PDFs of that semester (the last was v11; they are not on this site) used a different point breakdown and asked for a 4-page report, and the 10-point bonus listed on the Assignments page was for completing the tasks in the Mars environment, with an optional race track challenge. A later edit added a line under this table saying that these points were part of the 75-point Part B total; that line is corrected below.</em></p>
                     <div class="table-responsive">
                         <table class="table table-mars">
                             <thead>
@@ -1365,12 +1366,12 @@ source install/setup.bash</code>
                     <h5>Pro Tips for Success</h5>
                     <ul class="mb-0">
                         <li>Start with flat Mars terrain before attempting craters</li>
-                        <li>Tune the loop-closure thresholds for dusty conditions (the reference dust-storm runs lowered them)</li>
+                        <li>Tune the loop-closure thresholds for dusty conditions</li>
                         <li>Implement sensor fusion early to handle wheel slip</li>
                         <li>Test in Earth gravity first, then switch to Mars</li>
                         <li>Save intermediate maps in case of crashes</li>
                     </ul>
-                    <p class="small mt-2 mb-0"><em>Corrected 20 December 2026. In Fall 2025 the second tip read "Use higher loop closure thresholds for dusty conditions"; the reference dust-storm runs lowered them instead.</em></p>
+                    <p class="small mt-2 mb-0"><em>Reworded 20 December 2026. In Fall 2025 the second tip read "Use higher loop closure thresholds for dusty conditions". The reference dust-storm comparison ran its clear run and its storm run with the same thresholds, lowered from those of the 15-waypoint mission; that one setting does not show whether higher or lower thresholds work better in dust, so the tip no longer names a direction.</em></p>
                 </div>
             </div>
 

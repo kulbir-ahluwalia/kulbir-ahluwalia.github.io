@@ -469,13 +469,14 @@
                         <li><strong>Gripper:</strong> Robotis gripper for sample collection</li>
                         <li><strong>Sensors:</strong>
                             <ul>
-                                <li>RGB-D camera for visual SLAM</li>
-                                <li>LiDAR for terrain mapping</li>
-                                <li>IMU for orientation in low gravity</li>
+                                <li>2D lidar (the SLAM input in the reference solution)</li>
+                                <li>Stereo camera with a depth image</li>
+                                <li>IMU</li>
                             </ul>
                         </li>
-                        <li><strong>SLAM:</strong> RTAB-Map or custom implementation</li>
+                        <li><strong>SLAM:</strong> 2D SLAM from the laser scanner in Part B (the reference solution uses SLAM Toolbox); RTAB-Map with the camera was extra-credit Option A</li>
                     </ul>
+                    <p class="small mb-0"><em>Corrected 20 December 2026. The Fall 2025 version of this list named an RGB-D camera for visual SLAM and RTAB-Map or a custom implementation; the Part B handout asked for 2D SLAM from the laser scanner.</em></p>
                 </div>
             </div>
         </div>
@@ -493,6 +494,7 @@
             </ul>
         </div>
 
+        <p class="small"><em>Archive of the Fall 2025 setup notes, not a tested recipe. This repository has two differential-drive robots of its own and depends on Gazebo Classic (gazebo_ros) on ROS 2 Humble.</em></p>
         <h3 class="mt-4">Step 1: Install Mars World Package</h3>
         <div class="code-block">
             <code># Clone the Mars world repository (fork of itsyashk/ros2-dual-robot-slam-explorer)
@@ -539,6 +541,7 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard</code>
 
         <!-- Performance Metrics -->
         <h2 class="section-header">📊 Performance Metrics</h2>
+        <p class="small"><em>Archive note: this table is archive page text, not the grading rubric.</em></p>
 
         <div class="table-responsive">
             <table class="table table-mars">

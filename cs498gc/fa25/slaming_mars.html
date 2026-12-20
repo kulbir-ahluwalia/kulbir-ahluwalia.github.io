@@ -9,6 +9,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SLAM-ing Mars | CS498GC Fall 2025 (archive)</title>
     <meta name="description" content="Archive of CS 498 GC Mobile Robotics (Fall 2025) Assignment 4 at the University of Illinois Urbana-Champaign: Husky + UR3 SLAM on Mars in Gazebo, with reference solution videos, 3D reconstruction and the Mars Thanksgiving world.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kulbir-singh-ahluwalia.com/cs498gc/fa25/slaming_mars.html">
+    <meta property="og:title" content="SLAM-ing Mars | CS 498 GC Mobile Robotics, Fall 2025">
+    <meta property="og:description" content="A simulated Husky + UR3 mobile manipulator does SLAM on Mars: reference solution videos, 3D and 4D reconstruction against ground truth, and the Mars Thanksgiving world.">
+    <meta property="og:image" content="https://kulbir-singh-ahluwalia.com/images/cs498gc/a4_ta_demos/a4_v3_hero_thanksgiving.jpg">
+    <meta property="og:image:width" content="960">
+    <meta property="og:image:height" content="540">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SLAM-ing Mars | CS 498 GC Mobile Robotics, Fall 2025">
+    <meta name="twitter:description" content="A simulated Husky + UR3 mobile manipulator does SLAM on Mars: reference solution videos, 3D and 4D reconstruction against ground truth, and the Mars Thanksgiving world.">
+    <meta name="twitter:image" content="https://kulbir-singh-ahluwalia.com/images/cs498gc/a4_ta_demos/a4_v3_hero_thanksgiving.jpg">
     <link rel="icon" href="/images/favicon.ico" />
     <link rel="shortcut icon" href="/images/favicon.ico" />
 
@@ -538,6 +549,30 @@
             background: rgba(255, 165, 0, 0.18);
         }
 
+        .ref-lead {
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .ref-details {
+            margin-top: 0.35rem;
+        }
+
+        .ref-details > summary {
+            cursor: pointer;
+            color: var(--mars-orange);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .ref-details[open] > summary {
+            margin-bottom: 0.5rem;
+        }
+
+        .ref-details p {
+            font-size: 0.95rem;
+        }
+
         /* keep in-page anchor targets clear of the fixed navbar */
         #ta-demos,
         #ta-demos h3[id],
@@ -596,7 +631,7 @@
             <h1 class="hero-title">SLAM-ing Mars</h1>
             <p class="hero-subtitle">Mobile Manipulator Exploration &amp; SLAM Challenge | CS 498 GC Fall 2025</p>
             <div class="alert-info-mars" id="fall-2025-archive">
-                <strong>Fall 2025 archive.</strong> This page is the record of CS 498 GC Assignment 4 (Fall 2025). Part B became optional extra credit on December 7, 2025; rubric v11 (December 8, 2025) offers up to +35 bonus points and recommends the Mars Thanksgiving world. The Fall 2025 instructions follow, together with the <a href="#ta-demos">reference solution</a>.
+                A simulated mobile manipulator, a Clearpath Husky base with a UR3 arm and gripper, explores a Mars base: it builds a map with SLAM, drives past the rockets, and ends at a Thanksgiving dinner table with Perseverance and Curiosity. This was Assignment 4 of CS 498 GC Mobile Robotics at the University of Illinois Urbana-Champaign. <strong>Fall 2025 archive:</strong> the page keeps that semester's instructions together with the <a href="#ta-demos">reference solution</a>.
             </div>
             <div class="alert-warning-mars">
                 <strong>Assignment 4 guide (Fall 2025).</strong> Husky + UR3 + Robotis gripper on Mars
@@ -636,7 +671,7 @@
             <h2 class="section-header mt-0" id="ta-demos-title">Reference Solution</h2>
             <p>Reference runs recorded by the course staff to show what complete Assignment 4 solutions look like. They are not student submissions, and no individual student results are published on this page.</p>
             <p class="mb-3"><!-- a4-deliverables-link --><a class="btn-mars ms-0" href="a4_reference_deliverables.html"><i class="fas fa-list-check"></i> Every Assignment 4 deliverable, one card each with its status</a></p>
-            <p class="mb-4 small"><strong>Software:</strong> ROS 2 Jazzy, Gazebo Harmonic, SLAM Toolbox; for the 3D extra credit, VGGT-Omega, VGGT, MUSt3R, CUT3R and TTT3R. All runs are scripted, recorded without a desktop session, and sped up where the caption says so.</p>
+            <p class="mb-4 small"><strong>Software:</strong> ROS 2 Jazzy, Gazebo Harmonic and <a href="https://github.com/SteveMacenski/slam_toolbox" target="_blank" rel="noopener">SLAM Toolbox</a>; for the 3D extra credit, <a href="https://arxiv.org/abs/2605.15195" target="_blank" rel="noopener">VGGT-Omega</a>, <a href="https://arxiv.org/abs/2503.11651" target="_blank" rel="noopener">VGGT</a>, <a href="https://arxiv.org/abs/2503.01661" target="_blank" rel="noopener">MUSt3R</a>, <a href="https://arxiv.org/abs/2501.12387" target="_blank" rel="noopener">CUT3R</a> and <a href="https://arxiv.org/abs/2509.26645" target="_blank" rel="noopener">TTT3R</a>. Every run is scripted; where a video is sped up, its caption says by how much.</p>
 
             <nav class="ref-jump mb-4" aria-label="Reference solution sections">
                 <a href="#ref-thanksgiving">Mars Thanksgiving</a>
@@ -653,17 +688,21 @@
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Mars Thanksgiving world</span>
-                        <h4>Mars Thanksgiving world v3: the base, the dinner and two moving turkeys</h4>
+                        <h4>A Mars base set for Thanksgiving dinner</h4>
                         <video class="ta-video" controls muted loop playsinline preload="none" width="960" height="540"
                                poster="../../images/cs498gc/a4_ta_demos/a4_v3_hero_thanksgiving.jpg"
                                aria-label="Mars Thanksgiving world in Gazebo: a crane shot over a landed booster, a stainless upper stage, a hovering spaceship, a landing pad and a Happy Thanksgiving from Mars sign, then an orbit of a dinner table where Perseverance, Curiosity and a third rover sit on rock seats while one turkey flies above the table and another runs underneath it">
                             <source src="../../images/cs498gc/a4_ta_demos/a4_v3_hero_thanksgiving.mp4" type="video/mp4">
                             <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_hero_thanksgiving.jpg" width="960" height="540" loading="lazy" alt="Mars Thanksgiving world in Gazebo: a crane shot over a landed booster, a stainless upper stage, a hovering spaceship, a landing pad and a Happy Thanksgiving from Mars sign, then an orbit of a dinner table where Perseverance, Curiosity and a third rover sit on rock seats while one turkey flies above the table and another runs underneath it">
                         </video>
-                        <p class="mt-2 mb-1">A 20 s crane shot passes every fun object of the Mars base, then crossfades (0.5 s) into a 30 s orbit of the dinner table: 49.5 s in all, and one second of video is one second of simulated motion. Gazebo Harmonic, Mars gravity 3.711 m/s&sup2;. Perseverance and Curiosity sit at the two ends of a 1.50 m x 0.80 m table on 0.30 m rock seats; a third rover sits at a long side on a 0.35 m seat, across from an empty chair.</p>
+                        <p class="mt-2 mb-2 ref-lead">A flyover of the world the robot explores: a small Mars base with a landed booster, a landing pad and a welcome sign, and a dinner table where Perseverance and Curiosity sit at the two ends, with a third rover across from an empty chair. Two turkeys keep moving, one looping above the table and one running underneath it. Their paths are exact functions of simulation time, so every run sees the same motion and the ground truth for everything that moves is known.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details</summary>
+                        <p class="mt-2 mb-1">A 20 s crane shot passes each landmark of the Mars base, then crossfades (0.5 s) into a 30 s orbit of the dinner table: 49.5 s in all, and one second of video is one second of simulated motion. Gazebo Harmonic, Mars gravity 3.711 m/s&sup2;. Perseverance and Curiosity sit at the two ends of a 1.50 m x 0.80 m table on 0.30 m rock seats; a third rover sits at a long side on a 0.35 m seat, across from an empty chair.</p>
                         <p class="mb-1">Both turkeys move. One flies counter-clockwise <em>above</em> the table on an ellipse with 0.58 m and 0.28 m semi-axes, its body 1.32 to 1.48 m high as it bobs &plusmn;8 cm; it averages 0.40 m/s and laps every 9.67 s. The other runs clockwise <em>under</em> the table, between the legs, on an ellipse with 0.38 m and 0.08 m semi-axes and a 1.2 cm hop three times a second; it averages 0.33 m/s and laps every 5.03 s. Both paths are closed-form functions of simulation time, so the turkeys move the same way in every run and their ground-truth trajectories are known exactly.</p>
-                        <p class="mb-1">Fun obstacles, all original models without logos or brand names: a Merlin-style engine on its display gantry (3.70 m tall), a quarter-scale landed first-stage booster (10.55 m) and a quarter-scale stainless upper stage on its landing mount (14.18 m), an Expanse-style corvette hovering on its drive plume over a 12.6 m landing pad, a landed Expanse-style pinnace with its airlock open, a tank farm, cargo crates, and the 5.79 m Happy Thanksgiving from Mars sign that the robot tour drives under.</p>
+                        <p class="mb-1">Scenery, all original models without logos: a Merlin-style engine on its display gantry (3.70 m tall), a quarter-scale landed first-stage booster (10.55 m) and a quarter-scale stainless upper stage on its landing mount (14.18 m), an Expanse-style corvette hovering on its drive plume over a 12.6 m landing pad, a landed Expanse-style pinnace with its airlock open, a tank farm, cargo crates, and the 5.79 m Happy Thanksgiving from Mars sign that the robot tour drives under.</p>
                         <p class="small mb-0">Rover models: NASA's Mars 2020 Perseverance Gazebo model; Curiosity from <a href="https://bitbucket.org/theconstructcore/curiosity_mars_rover" target="_blank">theconstructcore/curiosity_mars_rover</a>; the third rover from <a href="https://github.com/theunknowninfinite/Modeling-and-Simulation-of-Martian-Rover" target="_blank">theunknowninfinite/Modeling-and-Simulation-of-Martian-Rover</a>. Web video 960 x 540, 30 fps.</p>
+                        </details>
                     </div>
                 </div>
             </div>
@@ -673,14 +712,14 @@
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Part A</span>
-                        <h4>Drive, turn, arm motion and gripper</h4>
+                        <h4>The robot: drive, turn, move the arm, work the gripper</h4>
                         <video class="ta-video" style="max-width: 720px; margin-left: auto; margin-right: auto;" controls muted loop playsinline preload="none" width="960" height="504"
                                poster="../../images/cs498gc/a4_ta_demos/a4_ref_part1_husky_ur3_arm_gripper.png"
                                aria-label="Reference solution, Part A: the Husky and UR3 drive, turn, and move the arm in Gazebo Harmonic">
                             <source src="../../images/cs498gc/a4_ta_demos/a4_ref_part1_husky_ur3_arm_gripper.mp4" type="video/mp4">
                             <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_ref_part1_husky_ur3_arm_gripper.png" width="960" height="504" loading="lazy" alt="Reference solution, Part A: the Husky and UR3 in Gazebo Harmonic">
                         </video>
-                        <p class="mt-2 mb-0">Clearpath Husky A200 base, UR3 arm and RH-P12-RN gripper in an empty Gazebo world. The base drives forward and then rotates in place on <code>/cmd_vel</code> (about 3-8 s and 8-13 s of the video), then the UR3 moves to two poses while the gripper closes and opens.</p>
+                        <p class="mt-2 mb-0">The mobile manipulator on its own, in an empty Gazebo world: a Clearpath Husky A200 base carrying a UR3 arm and an RH-P12-RN gripper. The base drives forward and then rotates in place on <code>/cmd_vel</code> (about 3-8 s and 8-13 s of the video), then the UR3 moves to two poses while the gripper closes and opens.</p>
                     </div>
                 </div>
             </div>
@@ -690,24 +729,28 @@
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
-                        <h4>Waypoint mission on the Mars Thanksgiving world: RViz (left) and Gazebo (right)</h4>
+                        <h4>Driving to dinner: an 11-waypoint mission with live SLAM</h4>
                         <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1280" height="720"
                                poster="../../images/cs498gc/a4_ta_demos/a4_v3_nav_rviz_left_gazebo_right.jpg"
                                aria-label="Split-screen recording: RViz on the left shows the growing SLAM map, the planned path and numbered waypoints turning green as they are reached; Gazebo on the right follows the Husky and UR3 past rockets, a landing pad and a Happy Thanksgiving from Mars sign to the dinner table, with a status bar along the bottom">
                             <source src="../../images/cs498gc/a4_ta_demos/a4_v3_nav_rviz_left_gazebo_right.mp4" type="video/mp4">
                             <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_nav_rviz_left_gazebo_right.jpg" width="1280" height="720" loading="lazy" alt="Split-screen recording: RViz on the left shows the growing SLAM map, the planned path and numbered waypoints turning green as they are reached; Gazebo on the right follows the Husky and UR3 past rockets, a landing pad and a Happy Thanksgiving from Mars sign to the dinner table, with a status bar along the bottom">
                         </video>
+                        <p class="mt-2 mb-2 ref-lead">The robot maps the base with SLAM Toolbox while a planner drives it from waypoint to waypoint. After a spin in place to map its surroundings, it visits 11 waypoints past the rockets and under the welcome sign, then turns to the dinner table and waves its arm. It reached all 11, stopping 0.307 m from each goal on average when checked against the simulator's ground truth. RViz is on the left, Gazebo on the right.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details</summary>
                         <p class="mt-2 mb-1">Left: RViz with the live SLAM Toolbox map, the laser scan (red), the A* path (bright green), the trail the robot has driven (cyan) and the numbered waypoints (amber: pending, orange: current, green: reached). Right: the Gazebo Sim GUI with a chase camera. Bottom: a HUD with the current waypoint, the distance to the goal, the speeds and the ground-truth arrival error, drawn from telemetry logged at 20 Hz during the run. Video 86.0 s at 2.5x simulation time.</p>
                         <p class="mb-1">A Clearpath Husky A200 with a UR3 arm runs the Part B stack: EKF fusion of wheel odometry and IMU, SLAM Toolbox (online async), and the course's custom A* global planner with a DWA local planner (0.85 m inflation). After a mapping spin in place (ground truth turned 6.98 rad, 400&deg;), it drives 11 waypoints past the engine exhibit, the cargo crates, the landing pad, the upper stage, the tank farm, the booster and under the welcome sign, then turns to face the dinner table (heading error 0.002 rad) and the UR3 waves.</p>
                         <p class="mb-1">All 11 waypoints were reached: when the planner reported arrival, the Gazebo ground-truth position was 0.307 m from the goal on average (max 0.354 m, min 0.236 m; the planner stops within 0.35 m on its SLAM pose, and within 0.75 m counts as reached). The robot drove 68.5 m (ground truth) in 212.9 s of simulation time, mapping spin included.</p>
                         <p class="small mb-0">Waypoint 11 sits 0.5 m west of its spot in the world's waypoint file, because that spot lies exactly at the planner's 0.85 m inflation radius and has no path. Both turkeys keep moving during the run (their driver updates both poses 50 times per simulated second); at this video scale only the flying turkey is easy to see. Web video 1280 x 720, 30 fps.</p>
+                        </details>
                     </div>
                 </div>
 
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
-                        <h4>Waypoint mission in the Mars world with live SLAM: Gazebo and RViz</h4>
+                        <h4>A second mission among rocks and blocks: 15 of 15 waypoints</h4>
                         <video class="ta-video" controls muted loop playsinline preload="none" width="1440" height="432"
                                poster="../../images/cs498gc/a4_ta_demos/a4_ref_part2_waypoints_gazebo_rviz.png"
                                aria-label="Reference solution, Part B: Gazebo view of the Husky in the Mars world next to the RViz SLAM map with the planned paths">
@@ -722,7 +765,7 @@
                 <div class="col-lg-4 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
-                        <h4>Exploration loop in the Mars world</h4>
+                        <h4>A scripted mapping loop among the rocks</h4>
                         <video class="ta-video" controls muted loop playsinline preload="none" width="960" height="540"
                                poster="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.jpg"
                                aria-label="Reference solution, Part B: the Husky and UR3 drive a loop among the rocks of the Mars world in Gazebo Harmonic">
@@ -737,7 +780,7 @@
                 <div class="col-lg-4 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
-                        <h4>SLAM Toolbox map growing</h4>
+                        <h4>Watching the map grow</h4>
                         <video class="ta-video" controls muted loop playsinline preload="none" width="960" height="928"
                                poster="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.jpg"
                                aria-label="Reference solution, Part B: the SLAM Toolbox occupancy grid grows from the first scan to the final map">
@@ -752,7 +795,7 @@
                 <div class="col-lg-4 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
-                        <h4>Saved occupancy map</h4>
+                        <h4>The finished map</h4>
                         <a href="../../images/cs498gc/a4_ta_demos/a4_ref_part2_saved_occupancy_map.png"><img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_saved_occupancy_map.png" width="978" height="950" loading="lazy" alt="Final 2D occupancy map of the Mars world from the Part B reference solution"></a>
                         <p class="mt-2 mb-0">Final SLAM Toolbox map, saved with the Nav2 map saver at the end of the exploration loop: 978 x 950 cells at 0.05 m per cell, about 48.9 m x 47.5 m (white: free, black: obstacles, gray: unknown).</p>
                     </div>
@@ -764,32 +807,40 @@
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Part B bonus</span>
-                        <h4>Mars Challenge bonus: SLAM in a dust storm</h4>
+                        <h4>What a dust storm does to SLAM</h4>
                         <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1280" height="720"
                                poster="../../images/cs498gc/a4_ta_demos/a4_bonus_dust_storm.jpg"
                                aria-label="Side-by-side recording of the same robot route in clear air (left) and in a Mars dust storm (right): robot camera views on top, live SLAM maps below, and a strip of metrics along the bottom">
                             <source src="../../images/cs498gc/a4_ta_demos/a4_bonus_dust_storm.mp4" type="video/mp4">
                             <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_bonus_dust_storm.jpg" width="1280" height="720" loading="lazy" alt="Side-by-side recording of the same robot route in clear air (left) and in a Mars dust storm (right): robot camera views on top, live SLAM maps below, and a strip of metrics along the bottom">
                         </video>
+                        <p class="mt-2 mb-2 ref-lead">The same route driven twice: once in clear air (left) and once in a simulated dust storm (right). In the storm the lidar reaches less far and picks up returns from the dust itself, so the SLAM pose error grows from 0.060 m to 0.636 m RMSE and the storm map contains 8.37 m&sup2; of phantom obstacles. This is a controlled comparison, not a navigation test: the route is driven on ground truth, SLAM only estimates, and there is one storm strength and one random seed.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details</summary>
                         <p class="mt-2 mb-1">The same scripted two-lap route around a rock (69.2 m) driven twice in the Mars world of the waypoint mission with live SLAM above (a flat Mars plane with rocks, not the Mars Thanksgiving world), the storm run in a dust-storm copy of that world: clear on the left, dust storm on the right. Top row: the robot camera as seen; bottom row: the live SLAM Toolbox map with the ground-truth path (green), the SLAM pose estimate (blue, dashed) and the lidar returns that SLAM used (orange). Video 37.0 s, about 4x simulation time.</p>
                         <p class="mb-1">SLAM pose error grows from 0.060 m RMSE when clear to 0.636 m in the storm (maximum 1.47 m). Inside the fixed 23 x 19 m evaluation window that the map panels show, the storm map holds 8.37 m&sup2; of phantom obstacles (occupied cells more than 0.25 m from any rock), and only 37.3 % of its occupied cells there lie within 0.25 m of a real rock (100 % when clear). SLAM makes 58 map-to-odom corrections larger than 10 cm or 2&deg;, against 28 when clear. The camera's RMS contrast drops from 0.112 to 0.047.</p>
                         <p class="small mb-0">Storm model: Gazebo particle emitters upwind; lidar extinction of 0.06 per metre in both directions (visibility 65 m), dust backscatter returns and range noise; camera haze computed from the depth image, plus sensor noise. Gazebo Harmonic does not render the world's fog, so the visible haze comes from this camera model. The route is driven on the simulator's ground-truth pose, so SLAM only estimates the pose and never steers; one storm strength and one random seed. Web video 1280 x 720, 24 fps.</p>
+                        </details>
                     </div>
                 </div>
 
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Part B bonus</span>
-                        <h4>Mars Challenge bonus: timed race lap</h4>
+                        <h4>A timed lap around the dinner table</h4>
                         <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1280" height="720"
                                poster="../../images/cs498gc/a4_ta_demos/a4_bonus_race_lap.jpg"
                                aria-label="Race lap recording: Gazebo view of the Husky and UR3 driving around a dinner table on Mars, with a lap timer reading 27.00 s, a table of gate splits and a top-down map of the course">
                             <source src="../../images/cs498gc/a4_ta_demos/a4_bonus_race_lap.mp4" type="video/mp4">
                             <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_bonus_race_lap.jpg" width="1280" height="720" loading="lazy" alt="Race lap recording: Gazebo view of the Husky and UR3 driving around a dinner table on Mars, with a lap timer reading 27.00 s, a table of gate splits and a top-down map of the course">
                         </video>
+                        <p class="mt-2 mb-2 ref-lead">A short race around the Thanksgiving table: eight gates, with the robot steering on its SLAM pose. It finishes in 27.00 s of simulated time, passes all 8 gates and touches nothing. Over the lap the SLAM pose stays within 0.10 m RMSE of ground truth, while wheel odometry drifts to 3.95 m. The gates are moved from their published positions, where the middle gates ran through two chairs.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details</summary>
                         <p class="mt-2 mb-1">A timed lap of an 8-gate course around the Thanksgiving table, in a race copy of the earlier Mars Thanksgiving world (Mars gravity 3.711 m/s&sup2;, ground friction 0.8, dust particles off). The Husky + UR3 steers on its SLAM Toolbox pose. Lap time 27.00 s of simulated time; 8 of 8 gates passed inside their radius on ground truth; 0 contacts; minimum footprint clearance 0.374 m; 12.05 m driven at 0.446 m/s on average.</p>
                         <p class="mb-1">The speed command is capped at 0.6 m/s; the ground-truth speed briefly reaches 0.676 m/s. The SLAM pose stays within 0.10 m RMSE of ground truth, while wheel odometry drifts to 3.95 m RMSE. The timer and splits count simulated seconds; the simulation ran slightly slower than real time, so the 27.00 s lap takes about 30 s of video.</p>
                         <p class="small mb-0">On the published gate positions the middle gates run through two chairs, and the same steering law got stuck on the table after 3 of 8 gates. This lap uses adapted gates moved south of the table, with the same start, finish, number of gates and radii. Web video 41.4 s, 1280 x 720, 30 fps.</p>
+                        </details>
                     </div>
                 </div>
             </div>
@@ -799,22 +850,26 @@
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 3D</span>
-                        <h4>3D reconstruction from 200 RGB frames: five models against ground truth</h4>
+                        <h4>Five 3D reconstruction models, 200 RGB frames, one ground truth</h4>
                         <video class="ta-video" controls muted loop playsinline preload="none" width="1280" height="720"
                                poster="../../images/cs498gc/a4_ta_demos/a4_v3_3d_all_models_aligned_grid.jpg"
                                aria-label="Video grid of six point clouds of the Mars Thanksgiving dinner table seen by the same orbiting camera: ground truth and the reconstructions of VGGT-Omega, VGGT, MUSt3R, CUT3R and TTT3R, each labelled with its F-score and camera error">
                             <source src="../../images/cs498gc/a4_ta_demos/a4_v3_3d_all_models_aligned_grid.mp4" type="video/mp4">
                             <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_3d_all_models_aligned_grid.jpg" width="1280" height="720" loading="lazy" alt="Video grid of six point clouds of the Mars Thanksgiving dinner table seen by the same orbiting camera: ground truth and the reconstructions of VGGT-Omega, VGGT, MUSt3R, CUT3R and TTT3R, each labelled with its F-score and camera error">
                         </video>
-                        <p class="mt-2 mb-1">Static recording of world v3 (both turkeys parked, one above and one under the table): 200 RGB frames of 640 x 480 on one closed camera loop of radius 2.5 m around the table (15.76 m path). Each model received only the RGB frames, with no depth, poses, intrinsics or labels. Each reconstruction is then moved into the ground-truth frame with its own Sim(3), a Umeyama fit on its 200 camera centres, and compared with a ground-truth cloud built from the simulator's depth and poses (2 cm voxels; scores on a scene crop of 5 m radius around the table centre). The video films all six clouds with one orbiting virtual camera, with the same crop, voxel size and point size.</p>
+                        <p class="mt-2 mb-2 ref-lead">Because the scene is simulated, its true geometry is known. Five reconstruction models (VGGT-Omega, VGGT, MUSt3R, CUT3R and TTT3R) each received the same 200 RGB frames from one camera loop around the dinner table, with no depth, camera poses or intrinsics. Each result is aligned to the ground truth and filmed here by the same orbiting camera. It is one synthetic scene: a worked example, not a benchmark.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details</summary>
+                        <p class="mt-2 mb-1">Static recording of the Mars Thanksgiving world (both turkeys parked, one above and one under the table): 200 RGB frames of 640 x 480 on one closed camera loop of radius 2.5 m around the table (15.76 m path). Each model received only the RGB frames, with no depth, poses, intrinsics or labels. Each reconstruction is then moved into the ground-truth frame with its own Sim(3), a Umeyama fit on its 200 camera centres, and compared with a ground-truth cloud built from the simulator's depth and poses (2 cm voxels; scores on a scene crop of 5 m radius around the table centre). The video films all six clouds with one orbiting virtual camera, with the same crop, voxel size and point size.</p>
                         <p class="small mb-0">CUT3R's camera track drifts (ATE 48.4 cm), so its cloud visibly does not line up with ground truth. MUSt3R, CUT3R and TTT3R place parts of the sign and the background too close, which shows as floating sheets in their tiles. Black patches at the seat ends of the ground-truth tile are ground that no camera saw. Video 20 s, 1280 x 720, 30 fps; the render crop is 3.75 m around the table centre.</p>
+                        </details>
                     </div>
                 </div>
 
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 3D</span>
-                        <h4>Best 3D model up close: VGGT-Omega in the ground-truth frame</h4>
+                        <h4>The best reconstruction up close: VGGT-Omega</h4>
                         <video class="ta-video" controls muted loop playsinline preload="none" width="960" height="540"
                                poster="../../images/cs498gc/a4_ta_demos/a4_v3_3d_best_model_orbit.jpg"
                                aria-label="Orbit around the VGGT-Omega point cloud of the Thanksgiving table, with the true camera loop as a white line and the predicted camera positions as orange dots on it">
@@ -829,7 +884,7 @@
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 3D</span>
-                        <h4>Ground truth on top of the VGGT-Omega cloud</h4>
+                        <h4>How well it matches: ground truth over the reconstruction</h4>
                         <a href="../../images/cs498gc/a4_ta_demos/a4_v3_3d_alignment_overlay.jpg"><img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_3d_alignment_overlay.jpg" width="1600" height="900" loading="lazy" alt="Still image with the ground-truth points in light grey sitting on the orange reconstruction, in a 3/4 view and a top view"></a>
                         <p class="mt-2 mb-1">Ground truth drawn as light-grey dots on top of the VGGT-Omega cloud (orange, shaded by its own brightness) with the ground below 15 cm removed, in a 3/4 view of the dinner and a top view with a 1 m scale bar; where the grey dots sit on orange surfaces, the reconstruction matches the true geometry.</p>
                         <p class="small mb-0">The still draws the model in one orange hue instead of its own colours, because the grey rovers could not be told apart from the grey ground-truth dots. Still 1600 x 900.</p>
@@ -839,7 +894,7 @@
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 3D</span>
-                        <h4>Per-model scores against ground truth</h4>
+                        <h4>Scores for all five models</h4>
                         <div class="table-responsive">
                             <table class="table table-mars table-sm ref-metrics mb-2">
                                 <thead>
@@ -865,38 +920,46 @@
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 4D</span>
-                        <h4>CUT3R: the 4D reconstruction picked by the pre-registered rule</h4>
+                        <h4>4D with moving turkeys: the rule picked CUT3R, for the wrong reason</h4>
                         <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1920" height="1080"
                                poster="../../images/cs498gc/a4_ta_demos/a4_v3_4d_cut3r.jpg"
                                aria-label="Side-by-side video. Left: camera frames of the Mars Thanksgiving table with orange, cyan and magenta moving points. Right: a slowly turning 3D point cloud of the scene with dashed white true turkey paths, solid coloured matched tracks, the true and estimated camera paths, and a legend. The cyan track sits mostly on the empty chair beside the table, not on the running turkey.">
                             <source src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_cut3r.mp4" type="video/mp4">
                             <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_cut3r.jpg" width="1920" height="1080" loading="lazy" alt="Side-by-side video. Left: camera frames of the Mars Thanksgiving table with orange, cyan and magenta moving points. Right: a slowly turning 3D point cloud of the scene with dashed white true turkey paths, solid coloured matched tracks, the true and estimated camera paths, and a legend. The cyan track sits mostly on the empty chair beside the table, not on the running turkey.">
                         </video>
+                        <p class="mt-2 mb-2 ref-lead">With both turkeys moving, the question is whether a model can find what moves and keep track of it. A selection rule was fixed before any result was seen, and it picked CUT3R, but the pick does not hold up. None of the three models covered half of both turkeys, and CUT3R came first only because the rule's 1.0 m matching gates counted the empty chair as the running turkey: all 76 of its running-turkey matches sit mostly on the chair. With 0.5 m or 0.6 m gates, checked afterwards, the same rule would pick VGGT-Omega.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details</summary>
                         <p class="mt-2 mb-1">4D reconstruction of the Mars Thanksgiving world from the 200 RGB frames of one camera loop around the dinner table. Left: each input frame with the moving points CUT3R found without ground truth, coloured by the turkey each track was matched to (magenta: a track that matched no turkey). Right: the same points in 3D after aligning the reconstructed camera path to the true one (camera error 0.404 m RMSE). Solid lines are the matched tracks, dashed white lines the true body-centre paths (one lap), white rings the true body centres and the grey disc, when in view, the true camera position of the current frame.</p>
                         <p class="mb-1">CUT3R is <strong>picked by the pre-registered rule</strong>. No model reached 50 % coverage of both turkeys, so the rule takes the highest mean coverage. CUT3R's matches cover 42.4 % of the visible frames of each turkey, and it wins only because the rule's 1.0 m gates count the empty chair as the running turkey: all 76 of its running-turkey matches lie mostly on the empty chair, not on the turkey. With 0.5 m or 0.6 m gates the same rule would pick VGGT-Omega (checked after the fact, not used for the pick).</p>
                         <p class="mb-1">Its flying-turkey track is not evidence of motion either: in the static twin recording, where both turkeys are parked, CUT3R still keeps a 68-frame track on the parked flying turkey. In this recording its flying-turkey matches lie mostly on the turkey in 37.5 % of the visible frames (post-hoc label check); in 16 of its 85 flying-turkey matches the points come mostly from a rocket model in the background of the image, which CUT3R places next to the turkey's path. Uni4D is not part of this comparison.</p>
+                        </details>
                     </div>
                 </div>
 
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 4D</span>
-                        <h4>VGGT-Omega: 4D reconstruction</h4>
+                        <h4>4D: VGGT-Omega finds the flying turkey, not the running one</h4>
                         <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1920" height="1080"
                                poster="../../images/cs498gc/a4_ta_demos/a4_v3_4d_vggt_omega.jpg"
                                aria-label="Side-by-side video. Left: camera frames of the Mars Thanksgiving table with orange moving points on the flying turkey and, early on, on a bottle on the table. Right: a slowly turning 3D point cloud with the orange points near the dashed white true path of the flying turkey; no points are matched to the running turkey under the table.">
                             <source src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_vggt_omega.mp4" type="video/mp4">
                             <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_vggt_omega.jpg" width="1920" height="1080" loading="lazy" alt="Side-by-side video. Left: camera frames of the Mars Thanksgiving table with orange moving points on the flying turkey and, early on, on a bottle on the table. Right: a slowly turning 3D point cloud with the orange points near the dashed white true path of the flying turkey; no points are matched to the running turkey under the table.">
                         </video>
+                        <p class="mt-2 mb-2 ref-lead">VGGT-Omega recovers the camera path most accurately of the three models (0.025 m RMSE). Its tracks are matched to the flying turkey in 62.5 % of the frames where that turkey is visible, and in 46.2 % the matched points sit mostly on the turkey itself. It does not hold a track on the turkey running under the table for long enough to count.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details</summary>
                         <p class="mt-2 mb-1">Same scene, inputs and layout as the CUT3R video. VGGT-Omega has the most accurate camera path of the three models (0.025 m RMSE). Over all sampled turkey pixels it marks 73 % of the flying turkey's pixels and 82 % of the running turkey's pixels as moving.</p>
                         <p class="mb-1">Its tracks matched to the flying turkey cover 62.5 % of the visible frames, and in 46.2 % of the visible frames the matched points lie mostly on the turkey itself (post-hoc label check). Its other 33 matches, all in the first 48 frames, lie at a bottle on the table (31 of them nearest the bottle, 2 nearest the table top). The flying turkey's points are placed about 0.45 m too far from the camera. No track is matched to the running turkey (0 % coverage): its running-turkey tracks are shorter than the 60 of 200 frames that the track filter, frozen on the static twin recording, requires.</p>
+                        </details>
                     </div>
                 </div>
 
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 4D</span>
-                        <h4>TTT3R: 4D reconstruction</h4>
+                        <h4>4D: TTT3R recovers the camera path but neither turkey</h4>
                         <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1920" height="1080"
                                poster="../../images/cs498gc/a4_ta_demos/a4_v3_4d_ttt3r.jpg"
                                aria-label="Side-by-side video. Left: camera frames of the Mars Thanksgiving table; the only coloured points are a magenta false track on a rock seat for part of the video, and neither turkey is marked. Right: a slowly turning 3D point cloud with the dashed white true paths of both turkeys and the camera paths.">
@@ -910,9 +973,13 @@
                 <div class="col-12 mb-4">
                     <div class="resource-item h-100">
                         <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 4D</span>
-                        <h4>Top-down view: every model's matched tracks against the true turkey paths</h4>
+                        <h4>From above: where each model's tracks landed</h4>
                         <a href="../../images/cs498gc/a4_ta_demos/a4_v3_4d_topdown_tracks.jpg"><img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_topdown_tracks.jpg" width="1920" height="1080" loading="lazy" alt="Two top-down plots side by side, flying turkey on the left and running turkey on the right, each with the table top, the empty chair, the bottle and the dashed black true path of the turkey. Left: green VGGT-Omega and red CUT3R dots along the path, green crosses at the bottle and red crosses along the lower right part of the path. Right: only red CUT3R crosses, all at the empty chair, on it or just next to it. TTT3R, blue in the legend, has no match."></a>
+                        <p class="mt-2 mb-2 ref-lead">The clearest view of the 4D result, seen from above. A dot is a match that sits mostly on the turkey; a cross is a match the rule accepted although its points come mostly from another object. In the right panel, every CUT3R match for the running turkey is a cross on or beside the empty chair.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details</summary>
                         <p class="mt-2 mb-1">Seen from above in the ground-truth frame: the moving-point tracks that the scoring matched to each turkey (1.0 m gate), for all three models, against the true body-centre paths (dashed, one lap) of the turkey flying above the table (left) and the turkey running under it (right). Colours mark the model, not the turkey. A dot is a match whose points lie mostly on that turkey; an x is a match inside the gate whose points come mostly from another object in the image: the empty chair (all 76 CUT3R running-turkey matches), a rocket model in the background (16 CUT3R flying-turkey matches) and tableware at a bottle on the table (33 VGGT-Omega flying-turkey matches: 31 nearest the bottle, 2 nearest the table top). TTT3R has no matched frame. Uni4D is not part of this comparison.</p>
+                        </details>
                     </div>
                 </div>
             </div>
@@ -929,8 +996,8 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td>Part B: waypoint mission (Mars Thanksgiving v3)</td>
-                            <td>World v3 with both turkeys moving; EKF sensor fusion, SLAM Toolbox, custom A* + DWA planner</td>
+                            <td>Part B: waypoint mission (Mars Thanksgiving world)</td>
+                            <td>Mars Thanksgiving world with both turkeys moving; EKF sensor fusion, SLAM Toolbox, custom A* + DWA planner</td>
                             <td>11 of 11 waypoints reached; ground-truth distance to the goal at arrival 0.307 m mean (max 0.354 m); 68.5 m driven in 212.9 s of simulation time</td>
                         </tr>
                         <tr>
@@ -954,12 +1021,12 @@
                             <td>27.00 s lap in simulated time; 8 of 8 gates; 0 contacts; minimum clearance 0.374 m</td>
                         </tr>
                         <tr>
-                            <td>Extra credit: 3D reconstruction (world v3)</td>
+                            <td>Extra credit: 3D reconstruction (Mars Thanksgiving world)</td>
                             <td>VGGT-Omega, VGGT, MUSt3R, CUT3R and TTT3R on 200 RGB frames only; each cloud aligned to ground truth with its own Sim(3)</td>
                             <td>Best by the pre-registered rule: VGGT-Omega, F-score 0.800 at 5 cm (0.906 at 10 cm), camera ATE 2.4 cm RMSE</td>
                         </tr>
                         <tr>
-                            <td>Extra credit: 4D dynamic reconstruction (world v3)</td>
+                            <td>Extra credit: 4D dynamic reconstruction (Mars Thanksgiving world)</td>
                             <td>CUT3R, VGGT-Omega and TTT3R on the 200 RGB frames of one camera loop, both turkeys moving; moving points found without ground truth, then matched to the true turkey positions</td>
                             <td>Picked by the pre-registered rule: CUT3R, 42.4 % coverage of the visible frames of each turkey, only because the rule's 1.0 m gates count the empty chair as the running turkey (with 0.5 m or 0.6 m gates, checked after the fact, it would pick VGGT-Omega); no model reached 50 % coverage of both turkeys. Camera error 0.025 m (VGGT-Omega), 0.080 m (TTT3R), 0.404 m (CUT3R) RMSE</td>
                         </tr>
@@ -1427,7 +1494,7 @@ transform_timeout = 5.0  # Increase from default 1.0</code>
                             <h3>Reference Solution Videos</h3>
                             <p class="small">Recorded by the course staff, not student submissions. They are at the top of this page.</p>
                             <ul>
-                                <li><a href="#ref-thanksgiving">Mars Thanksgiving world v3: the base, the dinner and two moving turkeys</a></li>
+                                <li><a href="#ref-thanksgiving">Mars Thanksgiving world: a flyover of the base and the dinner table</a></li>
                                 <li><a href="#ref-part-a">Part A: Husky + UR3 drive, arm and gripper</a></li>
                                 <li><a href="#ref-part-b">Part B: waypoint missions with live SLAM (Mars Thanksgiving world in RViz and Gazebo, and the Mars world), map growing and the saved map</a></li>
                                 <li><a href="#ref-part-b-bonus">Part B bonus: SLAM in a dust storm and a timed race lap</a></li>

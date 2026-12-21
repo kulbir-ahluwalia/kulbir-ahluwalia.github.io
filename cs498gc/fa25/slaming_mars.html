@@ -763,7 +763,44 @@
                     </div>
                 </div>
 
-                <!-- exploration-loop-cards: taken down 20 December 2026; they return from a new run -->
+                <div class="col-lg-4 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
+                        <h4>A scripted mapping drive that leaves the rock field</h4>
+                        <video class="ta-video" controls muted loop playsinline preload="none" width="960" height="540"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.jpg"
+                               aria-label="Reference solution, Part B: the Husky and UR3 drive a scripted route of six straight legs and turns in the Mars world in Gazebo Harmonic, starting among the rocks and ending on open ground">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.gif" width="640" height="360" loading="lazy" alt="Reference solution, Part B: the first 90 s of the scripted drive in the Mars world in Gazebo Harmonic: the first leg among the rocks, the first turn and most of the second leg">
+                        </video>
+                        <p class="mt-2 mb-1">No planner here: the robot follows a fixed script of six legs, each 40 s forward at 0.35 m/s followed by a 10.5 s turn at 0.5 rad/s, while SLAM Toolbox maps from the 2D lidar. The script does not bring it back: the turns come out larger than commanded, and after 87.0 m the robot is 22.5 m from where it started. From the third leg on it is far from every rock, which is what the next two cards show. The camera follows the robot, and beyond the grid the ground has no texture, so the straight legs look still in the video and only the turns show. Video at 10x simulation time.</p>
+                        <p class="small mb-0">Mars world of the 15-waypoint mission (the world file sets gravity to 3.721 m/s&sup2;). The drive takes 311.6 s of simulation time, with the simulation running at about 0.94 of real time. Each turn is commanded as 300.8 degrees and comes out about 10 to 16 degrees larger by ground truth (the robot keeps turning for almost a second after the last turn command). SLAM Toolbox takes its motion prior from the wheel-odometry transform of the Husky's diff-drive controller; an EKF ran beside it and was recorded, and SLAM Toolbox did not use it. The robot's footprint stays at least 1.84 m from every obstacle (a 2D check on the ground-truth path, not a contact sensor). Web video 31.5 s, 960 x 540, 30 fps. <a href="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.gif">GIF version (first 90 s of simulation time)</a></p>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
+                        <h4>Watching the map grow</h4>
+                        <video class="ta-video" style="max-width: 480px; margin-left: auto; margin-right: auto;" controls muted loop playsinline preload="none" width="960" height="1164"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.jpg"
+                               aria-label="Reference solution, Part B: the SLAM Toolbox occupancy grid grows from the first scan to the final map">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.gif" width="600" height="728" loading="lazy" alt="Reference solution, Part B: the SLAM Toolbox occupancy grid grows from the first scan to the final map">
+                        </video>
+                        <p class="mt-2 mb-1">The occupancy grid of that drive, one frame per <code>/map</code> message in its rosbag (179 map updates), from the first scan to the final map (white: free space, black: obstacle edges, grey: unknown). The final map is held for 2 s. About 23x simulation time.</p>
+                        <p class="small mb-0"><a href="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.gif">GIF version (2x the video's speed)</a></p>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
+                        <h4>The finished map</h4>
+                        <a href="../../images/cs498gc/a4_ta_demos/a4_ref_part2_saved_occupancy_map.png"><img class="ta-still" style="max-width: 480px; margin-left: auto; margin-right: auto;" src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_saved_occupancy_map.png" width="703" height="852" loading="lazy" alt="Final 2D occupancy map of the Mars world from the Part B reference solution"></a>
+                        <p class="mt-2 mb-0">The map saved at the end of the drive with the map saver of Nav2's map server (no other part of Nav2 ran): 703 x 852 cells at 0.05 m per cell, about 35.2 m x 42.6 m (white: free space, black: obstacle edges, grey: unknown). Each of the world's nine obstacles appears once and close to its place: every occupied cell lies within 0.31 m of an obstacle's true footprint, and some outlines are drawn thick or doubled inside that margin. Two rocks that almost touch (their centres are 0.7 m apart) share one outline. The lower part of the map is open ground with nothing for the lidar to hit: for 133 s of the drive the nearest obstacle is more than 20 m away, close to the lidar's 25 m range, and almost half of all scans (2,232 of 4,721) return fewer than 20 of their 810 beams, so the free space there is drawn in streaks. Over the whole drive the SLAM pose is 0.56 m RMSE from ground truth (maximum 0.95 m). This is the second of two runs with the same commands; the first, not shown because its screen recording caught the mouse pointer, gave 0.60 m RMSE (maximum 1.04 m).</p>
+                    </div>
+                </div>
             </div>
 
             <h3 class="ref-subhead" id="ref-part-b-bonus">Part B bonus: dust storm and race lap</h3>
@@ -781,7 +818,7 @@
                         <p class="mt-2 mb-2 ref-lead">One scripted two-lap route around a rock, driven twice: once in clear air (left) and once in a simulated dust storm (right). The storm model shortens the lidar's range and adds backscatter returns from the dust and range noise. SLAM pose error grows from 0.060 m RMSE in clear air to 0.636 m in the storm, and inside the 23 x 19 m evaluation window the storm map contains 8.37 m&sup2; of phantom obstacles. This is a controlled comparison in simulation, not a navigation test: the route is driven on ground truth, SLAM only estimates, and there is one storm strength. Treat the numbers as one sample: a repeat of both runs on a second computer, with the same settings and the same random seed, gave 0.505 m RMSE in the storm and 0.062 m in clear air.</p>
                         <details class="ref-details">
                             <summary>Measurement details<span class="visually-hidden">: dust storm comparison</span></summary>
-                        <p class="mt-2 mb-1">The same scripted two-lap route around a rock (69.2 m) driven twice in the Mars world of the 15-waypoint mission above (a flat Mars plane with rocks, not the Mars Thanksgiving world), the storm run in a dust-storm copy of that world: clear on the left, dust storm on the right. Top row: the robot camera as seen; bottom row: the live SLAM Toolbox map with the ground-truth path (green), the SLAM pose estimate (blue, dashed) and the lidar returns that SLAM used (orange). Video 37.0 s, about 4x simulation time.<!-- stopgap-C1-dust --> The video header says real time; the factor is relative to simulation time.<!-- /stopgap-C1-dust --> The small titles above the two map panels give the pose error at that instant, not the RMSE; in the poster frame, 103.5 s into the route, they read 0.06 m and 1.27 m.</p>
+                        <p class="mt-2 mb-1">The same scripted two-lap route around a rock (69.2 m) driven twice in the Mars world of the 15-waypoint mission above (a flat Mars plane with rocks, not the Mars Thanksgiving world), the storm run in a dust-storm copy of that world: clear on the left, dust storm on the right. Top row: the robot camera as seen; bottom row: the live SLAM Toolbox map with the ground-truth path (green), the SLAM pose estimate (blue, dashed) and the lidar returns that SLAM used (orange). Video 37.0 s, about 4x simulation time. The small titles above the two map panels give the pose error at that instant, not the RMSE; in the poster frame, 103.5 s into the route, they read 0.06 m and 1.27 m.</p>
                         <p class="mb-1">SLAM pose error grows from 0.060 m RMSE when clear to 0.636 m in the storm (maximum 1.47 m). Inside the fixed 23 x 19 m evaluation window that the map panels show, the storm map holds 8.37 m&sup2; of phantom obstacles (occupied cells more than 0.25 m from the true footprint of any obstacle), and only 37.3 % of its occupied cells there lie within 0.25 m of a true footprint (100 % when clear). SLAM makes 58 map-to-odom corrections larger than 10 cm or 2&deg;, against 28 when clear. The camera's RMS contrast drops from 0.112 to 0.047.</p>
                         <p class="small mb-0">Storm model: Gazebo particle emitters upwind; lidar extinction of 0.06 per metre in both directions (visibility 65 m), dust backscatter returns and range noise; camera haze computed from the depth image, plus sensor noise. Gazebo Harmonic does not render the world's fog, so the visible haze comes from this camera model. The route is driven on the simulator's ground-truth pose, so SLAM only estimates the pose and never steers. SLAM Toolbox 2.8.5 ran online async with loop-closure thresholds lowered from the values used in the 15-waypoint mission above, the same in both runs; with that mission's values neither run closed a loop and the errors were 0.055 m (clear) and 0.665 m (storm). There is one storm strength and one seed for the lidar noise model. The seed fixes only that model's random draws; the simulator, the dust particles and SLAM Toolbox are not synchronised to it. A repeat of both runs on a second computer with identical settings and the same seed gave 0.505 m RMSE in the storm (maximum 1.14 m), 0.062 m in clear air and 7.89 m&sup2; of phantom obstacles. The two computers differ in processor and graphics hardware and no repeat was made on the same computer, so the run-to-run spread on one machine is not known. The storm model is a simple, physically motivated sensor model, not a radiative-transfer simulation. Web video 1280 x 720, 24 fps.</p>
                         </details>
@@ -803,7 +840,7 @@
                             <summary>Measurement details<span class="visually-hidden">: race lap</span></summary>
                         <p class="mt-2 mb-1">A timed lap of an 8-gate course around the Thanksgiving table, in a race copy of an earlier build of the Mars Thanksgiving world (four chairs, one rover guest, a start line and a finish line; Mars gravity 3.711 m/s&sup2;, ground friction 0.8, dust particles off). The Husky + UR3 steers on its SLAM Toolbox pose. Lap time 27.00 s of simulated time; 8 of 8 gates passed inside their radius on ground truth; 0 contacts with the 12 scored obstacles (a 2D check of a 1.00 x 0.70 m footprint at the ground-truth pose, with no contact sensor; the start and finish strips are not among the 12); minimum footprint clearance 0.374 m; 12.05 m driven at 0.45 m/s on average. The clock runs from entering the start gate's 0.5 m radius to entering the finish gate's 0.8 m radius, so the timed path ends about 0.7 m before the painted finish line. This is one run.</p>
                         <p class="mb-1">The speed command is capped at 0.6 m/s; the ground-truth speed briefly reaches 0.676 m/s. From the go signal to the finish the SLAM pose error is 0.10 m RMSE (0.40 m at worst). Wheel odometry alone is 3.95 m RMSE off and 7.8 m off at the finish gate. This is one event, not gradual drift. The start line is a 0.3 m wide, 2 cm high strip with a collision shape. In the 2.5 s after the start gate, with a left turn commanded, the odometry heading error grows to 46 degrees while the ground-truth heading changes by less than 6 degrees: the first 15 degrees in the half second in which the robot hardly moves (ground-truth speed at most 0.05 m/s with up to 0.6 m/s commanded), its centre about 0.34 m before the strip, the rest as it drives onto and over the strip. The heading error then stays between 38 and 52.5 degrees, so the position error grows with distance. The likely cause is wheel slip at the strip; no contact force was logged. An EKF that adds the IMU ran beside the stack, was not used for steering or by SLAM, and was 1.01 m RMSE off. The timer and splits count simulated seconds; the simulation ran slightly slower than real time, so the 27.00 s lap takes about 30 s of video.</p>
-                        <p class="small mb-0">On the gate positions of the first race script the middle gates run through two chairs, and the same steering law got stuck on the table after 3 of 8 gates. This lap uses adapted gates moved south of the table, with the same start, finish, number of gates and radii. <!-- stopgap-C1-lap --> The video overlay calls the first gate set the published gate set and gives the 0.6 m/s command cap as top speed.<!-- /stopgap-C1-lap --> Web video 41.4 s, 1280 x 720, 30 fps.</p>
+                        <p class="small mb-0">On the gate positions of the first race script the middle gates run through two chairs, and the same steering law got stuck on the table after 3 of 8 gates. This lap uses adapted gates moved south of the table, with the same start, finish, number of gates and radii. Web video 41.4 s, 1280 x 720, 30 fps.</p>
                         </details>
                     </div>
                 </div>
@@ -877,7 +914,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <p class="mb-0">VGGT-Omega has the best value in every column of this table. The rule used to name one model best (highest scene-crop F-score at 5 cm, ties broken by the lower camera ATE) was written into the script that builds the results summary before any score of this recording was computed (two of the five reconstructions already existed by then). It was not registered with a third party, and it was carried over unchanged from a run two days earlier on an earlier build of this scene, where VGGT-Omega also came first.<!-- stopgap-C1-grid --> The tag "best (pre-registered rule)" in the five-model grid video at the start of this section refers to this rule.<!-- /stopgap-C1-grid --> Accuracy is the median distance from the prediction to ground truth, completeness the median distance from ground truth to the prediction. 69 % of the scored ground-truth points are at most 15 cm high, mostly flat ground, which makes the 5 cm F-score lenient to sideways errors: moving the VGGT-Omega cloud 30 cm sideways lowers its F-score only from 0.800 to 0.685, while moving it 30 cm vertically lowers it to 0.144. The column F-score at 5 cm, objects only, scores only the objects (points more than 15 cm high in both clouds): VGGT-Omega and VGGT keep the first two places and CUT3R the last. MUSt3R and TTT3R are close: TTT3R is ahead on the F-score at 5 cm and on median completeness, MUSt3R on camera ATE, median accuracy, the F-score at 10 cm and the objects-only F-score, so read the middle of the table as a tie.</p>
+                        <p class="mb-0">VGGT-Omega has the best value in every column of this table. The rule used to name one model best (highest scene-crop F-score at 5 cm, ties broken by the lower camera ATE) was written into the script that builds the results summary before any score of this recording was computed (two of the five reconstructions already existed by then). It was not registered with a third party, and it was carried over unchanged from a run two days earlier on an earlier build of this scene, where VGGT-Omega also came first. Accuracy is the median distance from the prediction to ground truth, completeness the median distance from ground truth to the prediction. 69 % of the scored ground-truth points are at most 15 cm high, mostly flat ground, which makes the 5 cm F-score lenient to sideways errors: moving the VGGT-Omega cloud 30 cm sideways lowers its F-score only from 0.800 to 0.685, while moving it 30 cm vertically lowers it to 0.144. The column F-score at 5 cm, objects only, scores only the objects (points more than 15 cm high in both clouds): VGGT-Omega and VGGT keep the first two places and CUT3R the last. MUSt3R and TTT3R are close: TTT3R is ahead on the F-score at 5 cm and on median completeness, MUSt3R on camera ATE, median accuracy, the F-score at 10 cm and the objects-only F-score, so read the middle of the table as a tie.</p>
                     </div>
                 </div>
 
@@ -977,6 +1014,11 @@
                             <td>15 of 15 waypoints reached; ground-truth distance to the goal at arrival 0.256 m mean (max 0.395 m); 387.3 s rosbag (wall-clock)</td>
                         </tr>
                         <tr>
+                            <td>Part B: scripted mapping drive (Mars world)</td>
+                            <td>Mars world; SLAM Toolbox on lidar and wheel odometry, a scripted six-leg drive with no planner; an EKF ran beside the stack and was recorded, not used by SLAM</td>
+                            <td>703 x 852 cell map at 0.05 m per cell with each of the 9 obstacles once, every occupied cell within 0.31 m of a true footprint; 179 <code>/map</code> updates; 87.0 m driven in 311.6 s of simulation time; SLAM pose 0.56 m RMSE from ground truth (max 0.95 m)</td>
+                        </tr>
+                        <tr>
                             <td>Part B bonus: dust storm</td>
                             <td>The same route in a clear and a dust-storm Mars world (particle emitters, degraded lidar and camera); SLAM Toolbox</td>
                             <td>Trajectory error 0.060 m RMSE (clear) versus 0.636 m (storm), one sample (a repeat gave 0.062 m and 0.505 m); 0 versus 8.37 m&sup2; of phantom obstacles inside the 23 x 19 m evaluation window</td>
@@ -1004,7 +1046,7 @@
                 <h3 class="h6 mb-2" id="ref-corrections">Corrections, 20 December 2026</h3>
                 <ul class="mb-0">
                     <li>Who built it: the first paragraph of this section now names who designed and built the world and the reference solution and says that AI coding agents wrote and debugged the code; before, it said only who recorded the runs.</li>
-                    <li>EKF: in the two waypoint missions and the race lap an EKF ran beside SLAM Toolbox and was recorded, but SLAM Toolbox, the planner and the race steering did not use it (the dust-storm runs started no EKF); the page said the stack used EKF sensor fusion.</li>
+                    <li>EKF: in the two waypoint missions, the scripted mapping drive and the race lap an EKF ran beside SLAM Toolbox and was recorded, but SLAM Toolbox, the planner and the race steering did not use it (the dust-storm runs started no EKF); the page said the stack used EKF sensor fusion.</li>
                     <li>4D motion and tracks: none of the three models, as run here, outputs motion labels or tracks; the motion test and the tracker are steps of the reference pipeline, the same code for every model, with a track filter whose setting is chosen per model. The page had credited the models with finding and tracking the moving points.</li>
                     <li>4D gates: the statement about other matching gates now gives the full sweep of gate values; it named only two values at which the rule would pick VGGT-Omega.</li>
                     <li>Selection rules: the 3D and 4D rules are described as fixed in advance, not as pre-registered; they were not registered with a third party.</li>
@@ -1013,9 +1055,11 @@
                     <li>Dust storm: the result is one sample; a repeat on a second computer gave 0.505 m RMSE in the storm.</li>
                     <li>Race lap: "touches nothing" and "0 contacts" now read as a 2D footprint check; the 3.95 m odometry error is one heading event at the start line, not gradual drift; the first gate set comes from the reference solution's first race script, not from a published gate list.</li>
                     <li>Rover credit: the Perseverance model is a community Gazebo Fuel model by peci1, built from NASA 3D assets and licensed CC BY 4.0; the page called it NASA's model.</li>
-                    <li>Exploration loop: the three cards of the scripted exploration loop (the drive, the growing map and the saved map) and their Key results row were taken down, because their early test run produced an inaccurate map; a new run is planned to replace them.</li>
+                    <li>Scripted mapping drive (called the exploration loop before): its three cards showed an early test run whose map was inaccurate; they now show a new run with the same drive commands in the Mars world of the 15-waypoint mission, with its limits stated.</li>
+                    <li>Media labels: four items were re-rendered from the same recorded data with corrected labels. The 3D grid's tag read "best (pre-registered rule)" and now reads "best F-score at 5 cm"; the dust-storm header said real time and now says simulation time; the race-lap overlay called the first gate set the published gate set and gave the 0.6 m/s command cap as top speed; the legend of the 4D top-down still now gives the matched frames among the visible frames.</li>
                     <li>A link to an unfinished draft page was removed.</li>
-                    <li>No measured result changed. In the Key results table, the exploration-loop row was removed with its cards and the 4D row now gives the full range of gate values instead of two values. The race lap's mean speed is now printed rounded, as 0.45 m/s (it was 0.446 m/s).</li>
+                    <li>Fall 2025 archive tabs: the Quick Start, the robot configuration list, the Mars world install block and the setup steps were corrected, one dust-storm tip was reworded, and the Part B metrics table and submission list are marked as page text, not the grading rubric; each block changed on this date carries a dated line that says what the Fall 2025 text said, except the Part B card, whose bonus sentence now says that its +10 points are the Mars Environment bonus listed on the Assignments page, not the dust-storm card. Other blocks of these tabs were edited after Fall 2025 without such a line, so the tabs are not a verbatim copy of the Fall 2025 page.</li>
+                    <li>Apart from the scripted mapping drive, now shown from a new run, no measured result changed. In the Key results table, the row of the scripted mapping drive (the exploration-loop row before) now gives the new run's results, and the 4D row now gives the full range of gate values instead of two values. The race lap's mean speed is now printed rounded, as 0.45 m/s (it was 0.446 m/s).</li>
                 </ul>
             </div>
 
@@ -1024,12 +1068,13 @@
         <!-- Quick Start Section -->
         <div class="alert alert-info-mars text-center mt-4">
             <h4><i class="fas fa-rocket"></i> Quick Start</h4>
-            <p class="mb-2">Fall 2025 quick start in 3 steps:</p>
+            <p class="mb-2">Fall 2025 starting points (archive, not a tested recipe):</p>
             <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <span class="badge bg-primary fs-6 p-2">1. Clone Husky UR3</span>
-                <span class="badge bg-primary fs-6 p-2">2. Install Mars Worlds</span>
-                <span class="badge bg-primary fs-6 p-2">3. Launch Simulation</span>
+                <span class="badge bg-primary fs-6 p-2">1. A Husky + UR3 running in ROS 2</span>
+                <span class="badge bg-primary fs-6 p-2">2. Pick a Mars world</span>
+                <span class="badge bg-primary fs-6 p-2">3. Launch, drive, record</span>
             </div>
+            <p class="small mt-3 mb-0"><em>Corrected 20 December 2026. In Fall 2025 this box read "Get started with Mars exploration in 3 steps" and listed "Clone Husky UR3", "Install Mars Worlds" and "Launch Simulation". These steps cannot be followed from this page: the public Husky + UR3 simulator that the course pages link is a ROS 1 catkin repository (the Assignments page links it with the label "ROS1 to ROS2 adaptation"), and the two repositories that the Fall 2025 Setup tab cloned are not on GitHub today. Course material given only to enrolled students is not described here.</em></p>
         </div>
 
         <!-- Navigation Tabs -->
@@ -1090,13 +1135,14 @@
                                 <li><strong>Gripper:</strong> Robotis gripper for sample collection</li>
                                 <li><strong>Sensors:</strong>
                                     <ul>
-                                        <li>RGB-D camera for visual SLAM</li>
-                                        <li>LiDAR for terrain mapping</li>
-                                        <li>IMU for orientation in low gravity</li>
+                                        <li>2D lidar (the SLAM input in the reference solution)</li>
+                                        <li>Stereo camera with a depth image (on the reference solution's robot; extra-credit Option A asked for an RGB-D camera)</li>
+                                        <li>IMU</li>
                                     </ul>
                                 </li>
-                                <li><strong>SLAM:</strong> RTAB-Map or custom implementation</li>
+                                <li><strong>SLAM:</strong> the Part B requirements on the Assignments page asked for 2D mapping with the laser scanner (the reference solution uses SLAM Toolbox); RTAB-Map with an RGB-D camera was extra-credit Option A</li>
                             </ul>
+                            <p class="small mb-0"><em>Corrected 20 December 2026. The Fall 2025 version of this list named an RGB-D camera for visual SLAM, a LiDAR for terrain mapping, an IMU for orientation in low gravity, and RTAB-Map or a custom implementation for SLAM. The sensors listed now are those of the reference solution's robot; the Part B requirements on the Assignments page asked for 2D mapping with the laser scanner.</em></p>
                         </div>
                     </div>
 
@@ -1176,24 +1222,28 @@
                     <div class="code-block">
                         <code># Clone the Mars worlds + dual-robot SLAM explorer repository
 # (fork of itsyashk/ros2-dual-robot-slam-explorer; rubric v11 recommends the Mars Thanksgiving World instead)
-cd ~/ros2_ws/src
+# It has two differential-drive robots of its own. Its README says ROS 2 Humble or later;
+# it depends on gazebo_ros (Gazebo Classic), which is released for ROS 2 Humble and not for ROS 2 Jazzy,
+# and not on the ros-gz packages of Gazebo Harmonic
+cd ~/assignment4_ws/src
 git clone https://github.com/kulbir-ahluwalia/ros2-dual-robot-slam-explorer.git
 
 # Install dependencies
-sudo apt-get update
-sudo apt install ros-${ROS_DISTRO}-ros-gz
+cd ~/assignment4_ws
+rosdep install --from-paths src --ignore-src -r -y
 
 # Build the workspace
-cd ~/ros2_ws
 colcon build
 source install/setup.bash</code>
                     </div>
+                    <p class="small mb-0"><em>Archive text, not a tested recipe. Corrected 20 December 2026. In Fall 2025 this block cloned kulbir-ahluwalia/mars_gazebo_worlds, a repository that is not on GitHub today, and LRCJ/GazeboMarsRover2 into ~/ros2_ws. A later edit replaced them with the dual-robot SLAM explorer repository and installed the ros-gz packages, which do not provide the gazebo_ros (Gazebo Classic) package that this repository depends on. gazebo_ros is released for ROS 2 Humble and not for ROS 2 Jazzy, so the Jazzy workspace of the Setup tab has no gazebo_ros package to install. The commands above were not run for this correction.</em></p>
                 </div>
             </div>
 
             <!-- Setup & Installation Tab -->
             <div class="tab-pane fade" id="setup" role="tabpanel" aria-labelledby="setup-tab" tabindex="0">
                 <h2 class="section-header">Complete Setup & Installation</h2>
+                <p class="small"><em>Archive of the Fall 2025 setup notes, with later edits; not a tested recipe. Corrected 20 December 2026. In Fall 2025, Step 1 read "Configure ROS2 Jazzy/Humble with Gazebo Harmonic", and Step 2 cloned kulbir-ahluwalia/husky_ur3_simulation and kulbir-ahluwalia/mars_gazebo_worlds, two repositories that are not on GitHub today; a later edit put husky_ur3_simulator, a ROS 1 catkin repository, into the ROS 2 workspace instead. The public Husky + UR3 simulator is ROS 1 code (the Assignments page links it with the label "ROS1 to ROS2 adaptation"), and the reference solution's ROS 2 packages are not public; course material given only to enrolled students is not described here. The optional dual-robot repository depends on Gazebo Classic (gazebo_ros), which is released for ROS 2 Humble and not for ROS 2 Jazzy, the distribution that Step 1 sources.</em></p>
 
                 <div class="alert-info-mars">
                     <h5>Prerequisites</h5>
@@ -1208,7 +1258,7 @@ source install/setup.bash</code>
                     <div class="timeline-item">
                         <div class="timeline-content">
                             <h4>Step 1: Environment Setup</h4>
-                            <p>Configure ROS2 Jazzy/Humble with Gazebo Harmonic</p>
+                            <p>ROS 2 Jazzy with Gazebo Harmonic (the reference solution's setup)</p>
                             <div class="code-block">
                                 <code>source /opt/ros/jazzy/setup.bash
 mkdir -p ~/assignment4_ws/src && cd ~/assignment4_ws</code>
@@ -1219,15 +1269,16 @@ mkdir -p ~/assignment4_ws/src && cd ~/assignment4_ws</code>
                     <div class="timeline-item">
                         <div class="timeline-content">
                             <h4>Step 2: Clone Repositories</h4>
-                            <p>Get Husky UR3 simulator and Mars worlds</p>
+                            <p>The Husky + UR3 reference and, optionally, a Mars world repository</p>
                             <div class="code-block">
-                                <code>cd ~/assignment4_ws/src
-git clone https://github.com/kulbir-ahluwalia/husky_ur3_simulator.git
-# optional: Mars worlds + dual-robot SLAM explorer (fork of itsyashk/ros2-dual-robot-slam-explorer);
-# rubric v11 recommends the Mars Thanksgiving World instead
+                                <code># ROS 1 reference for the Husky + UR3 (catkin packages, branch noetic-devel): read it, do not add it to the ROS 2 workspace
+git clone https://github.com/kulbir-ahluwalia/husky_ur3_simulator.git ~/husky_ur3_simulator_ros1_reference
+# optional: Mars worlds + dual-robot SLAM explorer (fork of itsyashk/ros2-dual-robot-slam-explorer),
+# Gazebo Classic through gazebo_ros; rubric v11 recommends the Mars Thanksgiving World instead
+cd ~/assignment4_ws/src
 git clone https://github.com/kulbir-ahluwalia/ros2-dual-robot-slam-explorer.git</code>
                             </div>
-                            <p class="small mb-0"><code>husky_ur3_simulator</code> is the ROS 1 Noetic course reference (branch <code>noetic-devel</code>).</p>
+                            <p class="small mb-0"><code>husky_ur3_simulator</code> is a fork of QualiaT/husky_ur3_simulator (MIT licence): the ROS 1 Noetic reference (branch <code>noetic-devel</code>, catkin packages). The Assignments page links it with the label "ROS1 to ROS2 adaptation"; its packages are not ROS 2 packages. The ROS 2 packages of the reference solution are not public.</p>
                         </div>
                     </div>
 
@@ -1289,7 +1340,7 @@ source install/setup.bash</code>
                     <i class="fas fa-tasks feature-icon"></i>
                     <h3>Assignment 4 Part B: Mars SLAM Challenge (75 points)</h3>
                     <p>Part B covered sensor fusion (EKF), path planning with obstacle avoidance, 2D SLAM, full-system integration, and a technical report.</p>
-                    <p class="mb-0"><strong>Total: 75 points</strong> (Gradescope), plus the Mars Challenge bonus (+10 points) below. Part B became optional extra credit on December 7, 2025; rubric v11 (December 8, 2025) offers up to +35 bonus points.</p>
+                    <p class="mb-0"><strong>Total: 75 points</strong> (Gradescope), plus the Mars Challenge bonus (+10 points; the Mars Environment bonus listed on the Assignments page, not the dust-storm card below). Part B became optional extra credit on December 7, 2025; rubric v11 (December 8, 2025) offers up to +35 bonus points.</p>
                 </div>
 
                 <div class="feature-card mt-4">
@@ -1301,6 +1352,7 @@ source install/setup.bash</code>
 
                 <div class="feature-card mt-4">
                     <h3>Performance Metrics</h3>
+                    <p class="small"><em>Archive note. Corrected 20 December 2026. This table, the dust-storm bonus above and the submission list below have been on this page since Fall 2025; they are not the grading rubric. The rubric PDFs of that semester (the last was v11; they are not on this site) used a different point breakdown and asked for a 4-page report, and the 10-point bonus listed on the Assignments page was for completing the tasks in the Mars environment, with an optional race track challenge. A later edit added a line under this table saying that these points were part of the 75-point Part B total; that line is corrected below.</em></p>
                     <div class="table-responsive">
                         <table class="table table-mars">
                             <thead>
@@ -1339,7 +1391,7 @@ source install/setup.bash</code>
                             </tbody>
                         </table>
                     </div>
-                    <p class="mb-0"><small>These points are part of the 75-point Part B total, not in addition to it.</small></p>
+                    <p class="mb-0"><small>The point values in this table sum to 50 and do not match the rubric PDFs.</small></p>
                 </div>
 
                 <div class="alert-mars mt-4">
@@ -1357,11 +1409,12 @@ source install/setup.bash</code>
                     <h5>Pro Tips for Success</h5>
                     <ul class="mb-0">
                         <li>Start with flat Mars terrain before attempting craters</li>
-                        <li>Use higher loop closure thresholds for dusty conditions</li>
+                        <li>Tune the loop-closure thresholds for dusty conditions</li>
                         <li>Implement sensor fusion early to handle wheel slip</li>
                         <li>Test in Earth gravity first, then switch to Mars</li>
                         <li>Save intermediate maps in case of crashes</li>
                     </ul>
+                    <p class="small mt-2 mb-0"><em>Reworded 20 December 2026. In Fall 2025 the second tip read "Use higher loop closure thresholds for dusty conditions". The reference dust-storm comparison ran its clear run and its storm run with the same thresholds, lowered from those of the 15-waypoint mission; that one setting does not show whether higher or lower thresholds work better in dust, so the tip no longer names a direction.</em></p>
                 </div>
             </div>
 
@@ -1481,7 +1534,7 @@ transform_timeout = 5.0  # Increase from default 1.0</code>
                             <ul>
                                 <li><a href="#ref-thanksgiving">Mars Thanksgiving world: a flyover of the base and the dinner table</a></li>
                                 <li><a href="#ref-part-a">Part A: Husky + UR3 drive, arm and gripper</a></li>
-                                <li><a href="#ref-part-b">Part B: waypoint missions with live SLAM (Mars Thanksgiving world in RViz and Gazebo, and the Mars world)</a></li>
+                                <li><a href="#ref-part-b">Part B: waypoint missions with live SLAM (Mars Thanksgiving world in RViz and Gazebo, and the Mars world), a scripted mapping drive, its map growing and the saved map</a></li>
                                 <li><a href="#ref-part-b-bonus">Part B bonus: SLAM in a dust storm and a timed race lap</a></li>
                                 <li><a href="#ref-ec-3d">Extra credit: 3D reconstruction from RGB frames, five models against ground truth</a></li>
                                 <li><a href="#ref-ec-4d">Extra credit: 4D dynamic reconstruction</a></li>

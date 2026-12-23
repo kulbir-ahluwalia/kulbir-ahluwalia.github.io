@@ -93,6 +93,7 @@
             padding: 100px 0;
             text-align: center;
             position: relative;
+            isolation: isolate;
             overflow: hidden;
             margin-top: -80px;
             padding-top: 150px;
@@ -680,6 +681,7 @@
                 <a href="#ref-part-b-bonus">Part B bonus</a>
                 <a href="#ref-ec-3d">Extra credit: 3D</a>
                 <a href="#ref-ec-4d">Extra credit: 4D</a>
+                <a class="text-center" href="extra_credit.html#option-c-reference-results">Mars Helicopter Scout (BEV&nbsp;planning) <span class="text-nowrap">&middot; Future offerings</span></a>
                 <a href="#ref-results">Key results</a>
                 <a href="#ref-corrections">Corrections</a>
             </nav>
@@ -1689,15 +1691,6 @@ transform_timeout = 5.0  # Increase from default 1.0</code>
     <script>
         // Motion effects only when the reader has not asked for reduced motion
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            // Add parallax effect to hero section
-            window.addEventListener('scroll', () => {
-                const scrolled = window.pageYOffset;
-                const hero = document.querySelector('.hero-section');
-                if (hero) {
-                    hero.style.transform = `translateY(${scrolled * 0.5}px)`;
-                }
-            });
-
             // Animate cards on scroll
             const observerOptions = {
                 threshold: 0.1,

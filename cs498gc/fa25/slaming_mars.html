@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- BEGIN site-analytics placeholder (canonical copy: _includes/head-extras.html) -->
+    <!-- END site-analytics placeholder -->
+
+    <meta charset="UTF-8">
+    <meta name="keywords" content="uiuc,course,mobile robotics,ROS2,SLAM,Mars,Gazebo,Assignment 4">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLAM-ing Mars | CS498GC Fall 2025 (archive)</title>
+    <meta name="description" content="Archive of CS 498 GC Mobile Robotics (Fall 2025) Assignment 4 at the University of Illinois Urbana-Champaign: Husky + UR3 SLAM on Mars in Gazebo, with reference solution videos, 3D reconstruction and the Mars Thanksgiving world.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kulbir-singh-ahluwalia.com/cs498gc/fa25/slaming_mars.html">
+    <meta property="og:title" content="SLAM-ing Mars | CS 498 GC Mobile Robotics, Fall 2025">
+    <meta property="og:description" content="A simulated Husky + UR3 mobile manipulator does SLAM on Mars: reference solution videos, 3D and 4D reconstruction against ground truth, and the Mars Thanksgiving world.">
+    <meta property="og:image" content="https://kulbir-singh-ahluwalia.com/images/cs498gc/a4_ta_demos/a4_v3_hero_thanksgiving.jpg">
+    <meta property="og:image:width" content="960">
+    <meta property="og:image:height" content="540">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SLAM-ing Mars | CS 498 GC Mobile Robotics, Fall 2025">
+    <meta name="twitter:description" content="A simulated Husky + UR3 mobile manipulator does SLAM on Mars: reference solution videos, 3D and 4D reconstruction against ground truth, and the Mars Thanksgiving world.">
+    <meta name="twitter:image" content="https://kulbir-singh-ahluwalia.com/images/cs498gc/a4_ta_demos/a4_v3_hero_thanksgiving.jpg">
+    <link rel="icon" href="/images/favicon.ico" />
+    <link rel="shortcut icon" href="/images/favicon.ico" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --illinois-orange: #E84A27;
+            --illinois-blue: #13294B;
+            --mars-red: #C1440E;
+            --mars-orange: #FFA500;
+            --space-dark: #0B0E17;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--space-dark) 0%, var(--illinois-blue) 100%);
+            color: #fff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(11, 14, 23, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            padding: 0.5rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--illinois-orange) !important;
+            font-size: 1.1rem;
+        }
+
+        .navbar-nav {
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            transition: all 0.3s ease;
+            padding: 0.5rem 0.75rem !important;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--mars-orange) !important;
+        }
+
+        .nav-link.active {
+            color: var(--mars-orange) !important;
+            font-weight: 600;
+        }
+
+        @media (min-width: 992px) {
+            .navbar-expand-lg .navbar-nav {
+                flex-direction: row;
+                justify-content: flex-end;
+                align-items: center;
+            }
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(rgba(19, 41, 75, 0.9), rgba(232, 74, 39, 0.7)),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23C1440E" fill-opacity="0.2" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,138.7C672,149,768,203,864,213.3C960,224,1056,192,1152,160C1248,128,1344,96,1392,80L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat center;
+            background-size: cover;
+            padding: 100px 0;
+            text-align: center;
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            margin-top: -80px;
+            padding-top: 150px;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, var(--mars-orange) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, var(--mars-red) 0%, transparent 50%);
+            opacity: 0.3;
+            animation: float 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--mars-orange), var(--illinois-orange), var(--mars-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: #fff;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mars-icon {
+            font-size: 4rem;
+            color: var(--mars-red);
+            animation: rotate 60s linear infinite;
+            display: inline-block;
+            margin: 20px 0;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Feature Cards */
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--mars-orange), var(--illinois-orange), var(--mars-red));
+            border-radius: 20px;
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover::before {
+            opacity: 0.4;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(232, 74, 39, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--mars-orange), var(--illinois-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Buttons */
+        .btn-mars {
+            background: linear-gradient(45deg, var(--mars-red), var(--illinois-orange));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .btn-mars:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(232, 74, 39, 0.4);
+            color: white;
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: rgba(11, 14, 23, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        .code-block code {
+            color: #00ff00;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            display: block;
+        }
+
+        /* Alerts */
+        .alert-mars {
+            background: rgba(193, 68, 14, 0.2);
+            border: 1px solid var(--mars-red);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .alert-info-mars {
+            background: rgba(0, 123, 255, 0.2);
+            border: 1px solid #007bff;
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .alert-success-mars {
+            background: rgba(40, 167, 69, 0.2);
+            border: 1px solid #28a745;
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .alert-warning-mars {
+            background: rgba(255, 193, 7, 0.2);
+            border: 1px solid #ffc107;
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        /* Tables */
+        .table-mars {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table-mars thead {
+            background: rgba(232, 74, 39, 0.3);
+        }
+
+        .table-mars tbody tr:hover {
+            background: rgba(232, 74, 39, 0.1);
+        }
+
+        /* Accordion */
+        .accordion-mars .accordion-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .accordion-mars .accordion-button {
+            background: rgba(11, 14, 23, 0.8);
+            color: white;
+            font-weight: 600;
+        }
+
+        .accordion-mars .accordion-button:not(.collapsed) {
+            background: linear-gradient(45deg, rgba(193, 68, 14, 0.4), rgba(232, 74, 39, 0.4));
+            color: white;
+        }
+
+        .accordion-mars .accordion-button::after {
+            filter: invert(1) brightness(1.6);
+        }
+
+        .accordion-mars .accordion-button:focus {
+            box-shadow: none;
+            border-color: var(--mars-orange);
+        }
+
+        .accordion-mars .accordion-body {
+            background: rgba(11, 14, 23, 0.6);
+            color: white;
+        }
+
+        /* Section Headers */
+        .section-header {
+            color: var(--mars-orange);
+            font-weight: 700;
+            margin: 40px 0 20px 0;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .section-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--mars-orange), transparent);
+        }
+
+        /* Nav Pills */
+        .nav-pills .nav-link {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            margin: 0 5px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-pills .nav-link.active {
+            background: linear-gradient(45deg, var(--mars-red), var(--illinois-orange));
+        }
+
+        .nav-pills .nav-link:hover {
+            background: rgba(232, 74, 39, 0.3);
+        }
+
+        /* Resource Grid */
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .resource-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 165, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .resource-item:hover {
+            border-color: var(--mars-orange);
+            box-shadow: 0 0 20px rgba(255, 165, 0, 0.2);
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--mars-orange), var(--illinois-orange));
+        }
+
+        .timeline-item {
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            width: 45%;
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content {
+            margin-left: auto;
+        }
+
+        /* Student Showcase */
+        .student-showcase {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(11, 14, 23, 0.95);
+            padding: 20px 0;
+            margin-top: 80px;
+        }
+
+        /* Links */
+        a {
+            color: var(--mars-orange);
+            transition: all 0.3s ease;
+        }
+
+        a:hover {
+            color: var(--illinois-orange);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            .mars-icon {
+                font-size: 3rem;
+            }
+            .timeline::before {
+                left: 0;
+            }
+            .timeline-content {
+                width: 100%;
+                margin-left: 20px;
+            }
+        }
+
+        /* TA reference runs (Fall 2025 archive) */
+        .ta-runs {
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 165, 0, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .ta-video,
+        .ta-still {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            background: #000;
+        }
+
+        /* videos with a burned-in bottom strip: leave a band under the picture for the player controls */
+        .ta-video.ta-hud {
+            aspect-ratio: 1280 / 800;
+            object-fit: contain;
+            object-position: 50% 0;
+        }
+
+        .ta-badge {
+            background: var(--mars-orange);
+            color: var(--space-dark);
+            font-weight: 600;
+            white-space: normal;
+        }
+
+        .ta-stat {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--mars-orange);
+        }
+
+        @media (max-width: 576px) {
+            .ta-runs .table-mars thead { display: none; }
+            .ta-runs .table-mars tr,
+            .ta-runs .table-mars td { display: block; width: 100%; }
+            .ta-runs .table-mars td:first-child { font-weight: 700; padding-top: 12px; }
+            .ta-runs .table-mars.ref-metrics thead { display: none; }
+            .ta-runs .table-mars.ref-metrics tr { display: block; padding: 0.4rem 0; border-bottom: 1px solid #dee2e6; }
+            .ta-runs .table-mars.ref-metrics td { display: flex; justify-content: space-between; gap: 0.75rem; width: 100%; white-space: normal; font-size: 0.9rem; border: 0; padding: 0.1rem 0.5rem; }
+            .ta-runs .table-mars.ref-metrics td::before { content: attr(data-label); font-weight: 600; text-align: left; }
+            .ta-runs .table-mars.ref-metrics td:first-child { display: block; font-size: 1rem; }
+            .ta-runs .table-mars.ref-metrics td:first-child::before { content: none; }
+        }
+
+        .handout-label {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--space-dark);
+            background: #ffc107;
+            border-radius: 6px;
+            padding: 2px 8px;
+            margin-bottom: 6px;
+        }
+
+        .ref-subhead {
+            color: var(--mars-orange);
+            font-weight: 700;
+            margin: 10px 0 18px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(255, 165, 0, 0.25);
+        }
+
+        .ref-jump {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ref-jump a {
+            color: #fff;
+            text-decoration: none;
+            border: 1px solid rgba(255, 165, 0, 0.45);
+            border-radius: 999px;
+            padding: 4px 14px;
+            font-size: 0.9rem;
+        }
+
+        .ref-jump a:hover,
+        .ref-jump a:focus {
+            background: rgba(255, 165, 0, 0.18);
+        }
+
+        .ref-lead {
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .ref-details {
+            margin-top: 0.35rem;
+        }
+
+        .ref-details > summary {
+            cursor: pointer;
+            color: var(--mars-orange);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .ref-details[open] > summary {
+            margin-bottom: 0.5rem;
+        }
+
+        .ref-details p {
+            font-size: 0.95rem;
+        }
+
+        /* keep in-page anchor targets clear of the fixed navbar */
+        #ta-demos,
+        #ta-demos h3[id],
+        #part-b-rubric {
+            scroll-margin-top: 90px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">CS498GC</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarToggle" aria-controls="navbarToggle" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarToggle">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="logistics.html">Logistics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="syllabus.html">Syllabus</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="assignments.html">Assignments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="extra_credit.html">Extra Credit</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="slaming_mars.html">SLAM-ing Mars</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="setup.html">Setup</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="announcements.html">Announcements</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="resources.html">Resources</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <i class="fas fa-rocket mars-icon"></i>
+            <h1 class="hero-title">SLAM-ing Mars</h1>
+            <p class="hero-subtitle">Mobile Manipulator Exploration &amp; SLAM Challenge | CS 498 GC Fall 2025</p>
+            <div class="alert-info-mars" id="fall-2025-archive">
+                A simulated mobile manipulator, a Clearpath Husky base with a UR3 arm and gripper, explores a Mars base: it builds a map with SLAM, drives past the rockets, and ends at a Thanksgiving dinner table with Perseverance and Curiosity. That tour is the <a href="#ta-demos">reference solution</a> for Assignment 4 of CS 498 GC Mobile Robotics at the University of Illinois Urbana-Champaign. <strong>Fall 2025 archive:</strong> that semester's instructions follow below it.
+            </div>
+            <div class="alert-warning-mars">
+                <strong>Assignment 4 guide (Fall 2025).</strong> Husky + UR3 + Robotis gripper on Mars
+            </div>
+            <div class="mt-4">
+                <a href="/files/cs498gc/fa25/assignments/assignment4_extra_credit_guide.pdf" class="btn-mars" target="_blank" rel="noopener" download>
+                    <i class="fas fa-file-pdf"></i> Extra Credit Guide
+                </a>
+                <a href="/files/cs498gc/fa25/presentations/assignment4_part1_demo_main_VER1.16_PDF_ASSIGNMENT4.pdf" class="btn-mars" target="_blank" rel="noopener" download>
+                    <i class="fas fa-file-pdf"></i> Assignment 4 Demo
+                </a>
+                <a href="/cs498gc/fa25/mars_gazebo_tutorial.html" class="btn-mars">
+                    <i class="fas fa-globe"></i> Mars Worlds Tutorial
+                </a>
+                <a href="https://uofi.box.com/v/cs498GCFALL2025HW4part2" class="btn-mars" target="_blank" rel="noopener">
+                    <i class="fas fa-chalkboard-teacher"></i> Part B Slide Deck (UIUC login required)
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+
+        <!-- Alert Section -->
+        <div class="alert-mars">
+            <h4><i class="fas fa-exclamation-triangle"></i> Important Deadlines (Fall 2025)</h4>
+            <ul class="mb-0">
+                <li><strong>Part A:</strong> Due Friday, November 21, 2025 @ 11:00 PM (25 points; Gradescope assignment opened Wednesday, October 29, 2025)</li>
+                <li><strong>Part B:</strong> Due Tuesday, December 9, 2025 @ 11:00 PM (75 points + 10 Mars Challenge bonus; opened on Gradescope Wednesday, October 29, 2025). <em>Made optional extra credit on December 7, 2025; rubric v11 offers up to +35 bonus points.</em></li>
+                <li><strong>Early Submission Bonus (Part A):</strong> +20 points if Part A is submitted before November 9, 2025; +10 points if Part A is submitted before November 14, 2025 (November 2025 extra-credit guide)</li>
+            </ul>
+        </div>
+
+        <!-- Reference solution: kept outside the tab panes so it is visible without clicking -->
+        <section class="ta-runs" id="ta-demos" aria-labelledby="ta-demos-title">
+            <h2 class="section-header mt-0" id="ta-demos-title">Reference Solution</h2>
+            <p>The Mars Thanksgiving world and this reference solution were designed and built by Kulbir Singh Ahluwalia, the Fall 2025 teaching assistant, with AI coding agents that wrote and debugged the code under the TA's direction. The runs were recorded in simulation. They are not student submissions, and no individual student results are published on this page.</p>
+            <p class="mb-2 small"><strong>Software:</strong> ROS 2 Jazzy, Gazebo Harmonic and <a href="https://github.com/SteveMacenski/slam_toolbox" target="_blank" rel="noopener">SLAM Toolbox</a>; for the 3D and 4D extra credit, <a href="https://arxiv.org/abs/2605.15195" target="_blank" rel="noopener">VGGT-Omega</a>, <a href="https://arxiv.org/abs/2503.11651" target="_blank" rel="noopener">VGGT</a>, <a href="https://arxiv.org/abs/2503.01661" target="_blank" rel="noopener">MUSt3R</a>, <a href="https://arxiv.org/abs/2501.12387" target="_blank" rel="noopener">CUT3R</a> and <a href="https://arxiv.org/abs/2509.26645" target="_blank" rel="noopener">TTT3R</a>. Every run is scripted, and videos are sped up where their captions say so.</p>
+            <p class="mb-4 small">The five reconstruction models are their authors' public research releases, run here for a non-commercial course demonstration: VGGT-Omega (FAIR Noncommercial Research License), VGGT (checkpoint VGGT-1B, licensed by its authors for non-commercial use), MUSt3R (MUSt3R Non-Commercial License), CUT3R (CC BY-NC-SA 4.0) and TTT3R (run on the CUT3R checkpoint; its licence file carries CC BY-NC-SA 4.0 and MIT terms). SLAM Toolbox is LGPL-2.1.</p>
+
+            <nav class="ref-jump mb-4" aria-label="Reference solution sections">
+                <a href="#ref-thanksgiving">Mars Thanksgiving</a>
+                <a href="#ref-part-a">Part A</a>
+                <a href="#ref-part-b">Part B: SLAM</a>
+                <a href="#ref-part-b-bonus">Part B bonus</a>
+                <a href="#ref-ec-3d">Extra credit: 3D</a>
+                <a href="#ref-ec-4d">Extra credit: 4D</a>
+                <a class="text-center" href="extra_credit.html#option-c-reference-results">Mars Helicopter Scout (BEV&nbsp;planning) <span class="text-nowrap">&middot; Future offerings</span></a>
+                <a href="#ref-results">Key results</a>
+                <a href="#ref-corrections">Corrections</a>
+            </nav>
+
+            <h3 class="ref-subhead" id="ref-thanksgiving">Mars Thanksgiving world</h3>
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Mars Thanksgiving world</span>
+                        <h4>A Mars base set for Thanksgiving dinner</h4>
+                        <video class="ta-video" controls muted loop playsinline preload="none" width="960" height="540"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_v3_hero_thanksgiving.jpg"
+                               aria-label="Mars Thanksgiving world in Gazebo: a crane shot over a landed booster, a stainless upper stage, a hovering spaceship, a landing pad and a Happy Thanksgiving from Mars sign, then an orbit of a dinner table where Perseverance, Curiosity and a third rover sit on rock seats while one turkey flies above the table and another runs underneath it">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_v3_hero_thanksgiving.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_hero_thanksgiving.jpg" width="960" height="540" loading="lazy" alt="Mars Thanksgiving world in Gazebo: a crane shot over a landed booster, a stainless upper stage, a hovering spaceship, a landing pad and a Happy Thanksgiving from Mars sign, then an orbit of a dinner table where Perseverance, Curiosity and a third rover sit on rock seats while one turkey flies above the table and another runs underneath it">
+                        </video>
+                        <p class="mt-2 mb-2 ref-lead">A flyover of the world the robot explores: a small Mars base with a landed booster, a landing pad and a welcome sign, and a dinner table where Perseverance and Curiosity sit at the two ends, with a third rover across from an empty chair. Two turkeys keep moving, one looping above the table and one running underneath it. Their paths are closed-form functions of simulation time, so every run sees the same motion and both turkeys' true trajectories are known exactly.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details<span class="visually-hidden">: Mars Thanksgiving world flyover</span></summary>
+                        <p class="mt-2 mb-1">A 20 s crane shot passes each landmark of the Mars base, then crossfades (0.5 s) into a 30 s orbit of the dinner table: 49.5 s in all, and one second of video is one second of simulated motion. Gazebo Harmonic, Mars gravity 3.711 m/s&sup2;. Perseverance and Curiosity sit at the two ends of a 1.50 m x 0.80 m table on 0.30 m rock seats; a third rover sits at a long side on a 0.35 m seat, across from an empty chair.</p>
+                        <p class="mb-1">Both turkeys move. One flies counter-clockwise <em>above</em> the table on an ellipse with 0.58 m and 0.28 m semi-axes, its body 1.32 to 1.48 m high as it bobs &plusmn;8 cm; it averages 0.40 m/s and laps every 9.67 s. The other runs clockwise <em>under</em> the table, between the legs, on an ellipse with 0.38 m and 0.08 m semi-axes and a 1.2 cm hop three times a second; it averages 0.33 m/s and laps every 5.03 s. Both paths are closed-form functions of simulation time, so the turkeys move the same way in every run and their ground-truth trajectories are known exactly.</p>
+                        <p class="mb-1">Scenery, all built for this world from primitive shapes and from meshes and textures generated by the build scripts, with no third-party meshes, logos or brand names: a kerosene-oxygen rocket engine on its display gantry (3.70 m tall), a quarter-scale landed first-stage booster (10.55 m) and a quarter-scale stainless upper stage on its landing mount (14.18 m), a fusion-torch corvette hovering on its drive plume over a 12.6 m landing pad, a landed pinnace with its airlock open, a tank farm, cargo crates, and the 5.79 m Happy Thanksgiving from Mars sign that the robot tour drives under. The rocket hardware is styled after present-day reusable launch vehicles, at about a quarter of their size, and the two ships after hard science fiction torch ships; every mesh and texture was generated for this world, and no logo or name is copied.</p>
+                        <p class="small mb-0">Rover models are third-party and are used as static props. Perseverance: the community Gazebo Fuel model NASA_PERSEVERANCE_SENSOR_CONFIG_1 by peci1, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, built from NASA 3D assets and taken from <a href="https://github.com/p4mars/ros2-gazebo-24/tree/main/gazebo_files/models/perseverance" target="_blank" rel="noopener">p4mars/ros2-gazebo-24</a>; changed here: scaled to about 1.2 m long, made static, and with its mission markings removed in this flyover and in the 3D and 4D recordings (the waypoint mission video shows the original markings). Curiosity: converted from <a href="https://bitbucket.org/theconstructcore/curiosity_mars_rover" target="_blank" rel="noopener">theconstructcore/curiosity_mars_rover</a> (the repository states no licence). Third rover: rebuilt from the URDF in <a href="https://github.com/theunknowninfinite/Modeling-and-Simulation-of-Martian-Rover" target="_blank" rel="noopener">theunknowninfinite/Modeling-and-Simulation-of-Martian-Rover</a> by Suriya Suresh and Sandip Sharan Senthil Kumar (no licence file; its package manifest says BSD). This page is not affiliated with or endorsed by NASA. Web video 960 x 540, 30 fps.</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="ref-subhead" id="ref-part-a">Part A: Husky + UR3 mobile manipulator</h3>
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part A</span>
+                        <h4>The robot: drive, turn, move the arm, work the gripper</h4>
+                        <video class="ta-video" style="max-width: 720px; margin-left: auto; margin-right: auto;" controls muted loop playsinline preload="none" width="960" height="504"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_ref_part1_husky_ur3_arm_gripper.png"
+                               aria-label="Reference solution, Part A: the Husky and UR3 drive, turn, and move the arm in Gazebo Harmonic">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_ref_part1_husky_ur3_arm_gripper.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_ref_part1_husky_ur3_arm_gripper.png" width="960" height="504" loading="lazy" alt="Reference solution, Part A: the Husky and UR3 in Gazebo Harmonic">
+                        </video>
+                        <p class="mt-2 mb-0">The mobile manipulator on its own, in an empty simulated world in Gazebo: a Clearpath Husky A200 base carrying a UR3 arm and an RH-P12-RN gripper. The base drives forward and then rotates in place on <code>/cmd_vel</code> (about 3-8 s and 8-13 s of the video), then the UR3 moves to two poses while the gripper closes and opens.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="ref-subhead" id="ref-part-b">Part B: SLAM on Mars</h3>
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
+                        <h4>Driving to dinner: an 11-waypoint mission with live SLAM</h4>
+                        <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1280" height="720"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_v3_nav_rviz_left_gazebo_right.jpg"
+                               aria-label="Split-screen recording: RViz on the left shows the growing SLAM map, the planned path and numbered waypoints turning green as they are reached; Gazebo on the right follows the Husky and UR3 past rockets, a landing pad and a Happy Thanksgiving from Mars sign to the dinner table, with a status bar along the bottom">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_v3_nav_rviz_left_gazebo_right.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_nav_rviz_left_gazebo_right.jpg" width="1280" height="720" loading="lazy" alt="Split-screen recording: RViz on the left shows the growing SLAM map, the planned path and numbered waypoints turning green as they are reached; Gazebo on the right follows the Husky and UR3 past rockets, a landing pad and a Happy Thanksgiving from Mars sign to the dinner table, with a status bar along the bottom">
+                        </video>
+                        <p class="mt-2 mb-2 ref-lead">The robot maps the base with SLAM Toolbox while a planner drives it from waypoint to waypoint. After a spin in place to map its surroundings, it visits 11 waypoints past the rockets and under the welcome sign, then turns to the dinner table and waves its arm. It reaches all 11. The planner stops within 0.35 m of each goal on its SLAM pose; measured against the simulator's ground truth, the robot is 0.307 m from the goal on average at arrival (max 0.354 m), and the SLAM pose is 0.067 m from ground truth on average at those arrivals (max 0.137 m). RViz is on the left, Gazebo on the right.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details<span class="visually-hidden">: 11-waypoint mission</span></summary>
+                        <p class="mt-2 mb-1">Left: RViz with the live SLAM Toolbox map, the laser scan (red), the A* path (bright green), the trail the robot has driven (cyan) and the numbered waypoints (amber: pending, orange: current, green: reached). Right: the Gazebo Sim GUI with a chase camera. Bottom: a HUD with the current waypoint, the distance to the goal, the speeds and the ground-truth arrival error of the waypoint reached last, drawn from telemetry logged at 20 Hz of wall-clock time during the run. In the poster frame that is waypoint 11, 0.24 m, the smallest of the 11; the mean is 0.307 m. Video 86.0 s at 2.5x simulation time.</p>
+                        <p class="mb-1">In this run a Clearpath Husky A200 with a UR3 arm maps with SLAM Toolbox (online async) from its 2D lidar; SLAM Toolbox takes its motion prior from the wheel-odometry transform of the Husky's diff-drive controller. The reference solution's own A* global planner and DWA local planner (0.85 m inflation) read the robot pose from the SLAM transform. An EKF node that fuses wheel odometry and the IMU gyro ran beside this stack and its output was recorded; SLAM Toolbox and the planner did not use it. This describes how these recorded runs were wired, not what the assignment's sensor-fusion task asked for. After a mapping spin in place (ground truth turned 6.98 rad, 400&deg;), the robot drives 11 waypoints past the engine exhibit, the cargo crates, the landing pad, the upper stage, the tank farm, the booster and under the welcome sign, then turns to face the dinner table (the turn stops within 0.06 rad on the SLAM heading; by ground truth the final heading was 0.002 rad from the target) and the UR3 waves.</p>
+                        <p class="mb-1">All 11 waypoints were reached. The planner stops as soon as its SLAM pose is within 0.35 m of the goal, so the distance at arrival mostly shows that stop radius: by Gazebo ground truth the robot was 0.307 m from the goal on average when the planner reported arrival (max 0.354 m, min 0.236 m). At those 11 arrivals the SLAM pose itself was 0.067 m from ground truth on average (max 0.137 m). The mission script counts a waypoint as reached when ground truth is within 0.75 m at arrival; that is this demo's own check, and every arrival was within 0.354 m. The robot drove 68.5 m (ground truth) in 212.9 s of simulation time, mapping spin included.</p>
+                        <p class="small mb-0">Waypoint 11 sits 0.5 m west of its spot in the world's waypoint file: that spot lies exactly at the planner's 0.85 m inflation radius, and in a first full run the planner found no path to it and timed out after reaching the other 10. The run shown here is the third launch: after waypoint 11 was moved, a second launch was stopped after its first waypoint and the mission was started again. The simulation was throttled to a quarter of real time (real-time factor 0.25) so that both screens could be recorded; all run times in this card are simulation time. Both turkeys keep moving during the run (their driver updates both poses 50 times per simulated second); at this video scale only the flying turkey is easy to see. Web video 1280 x 720, 30 fps.</p>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
+                        <h4>A second mission among rocks and blocks: 15 of 15 waypoints</h4>
+                        <video class="ta-video" controls muted loop playsinline preload="none" width="1440" height="432"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_ref_part2_waypoints_gazebo_rviz.png"
+                               aria-label="Reference solution, Part B: Gazebo view of the Husky in the Mars world next to the RViz SLAM map with the planned paths">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_waypoints_gazebo_rviz.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_waypoints_gazebo_rviz.png" width="1440" height="432" loading="lazy" alt="Reference solution, Part B: Gazebo view next to the RViz SLAM map">
+                        </video>
+                        <p class="mt-2 mb-1">Left: Gazebo. Right: the SLAM Toolbox map in RViz with the robot's path. The reference solution's A* + DWA planner drives 13 goals and then part of a second lap: 15 of 15 waypoints reached; at arrival the robot's Gazebo ground-truth position was 0.256 m from the goal on average (max 0.395 m). An EKF ran beside the stack and was recorded; SLAM Toolbox and the planner did not use it. 387.3 s rosbag (wall-clock). The mission itself took 265.0 s of simulation time in 370.3 s of wall-clock time. Video at 4x the wall-clock recording, about 2.9x simulation time.</p>
+                        <p class="small mb-0">Mars world with rocks and blocks. This world file sets gravity to 3.721 m/s&sup2;; the Mars Thanksgiving world file sets 3.711 m/s&sup2;.</p>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
+                        <h4>A scripted mapping drive that leaves the rock field</h4>
+                        <video class="ta-video" controls muted loop playsinline preload="none" width="960" height="540"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.jpg"
+                               aria-label="Reference solution, Part B: the Husky and UR3 drive a scripted route of six straight legs and turns in the Mars world in Gazebo Harmonic, starting among the rocks and ending on open ground">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.gif" width="640" height="360" loading="lazy" alt="Reference solution, Part B: the first 90 s of the scripted drive in the Mars world in Gazebo Harmonic: the first leg among the rocks, the first turn and most of the second leg">
+                        </video>
+                        <p class="mt-2 mb-1">No planner here: the robot follows a fixed script of six legs, each 40 s forward at 0.35 m/s followed by a 10.5 s turn at 0.5 rad/s, while SLAM Toolbox maps from the 2D lidar. The script does not bring it back: the turns come out larger than commanded, and after 87.0 m the robot is 22.5 m from where it started. From the third leg on it is far from every rock, which is what the next two cards show. The camera follows the robot, and beyond the grid the ground has no texture, so the straight legs look still in the video and only the turns show. Video at 10x simulation time.</p>
+                        <p class="small mb-0">Mars world of the 15-waypoint mission (the world file sets gravity to 3.721 m/s&sup2;). The drive takes 311.6 s of simulation time, with the simulation running at about 0.94 of real time. Each turn is commanded as 300.8 degrees and comes out about 10 to 16 degrees larger by ground truth (the robot keeps turning for almost a second after the last turn command). SLAM Toolbox takes its motion prior from the wheel-odometry transform of the Husky's diff-drive controller; an EKF ran beside it and was recorded, and SLAM Toolbox did not use it. The robot's footprint stays at least 1.84 m from every obstacle (a 2D check on the ground-truth path, not a contact sensor). Web video 31.5 s, 960 x 540, 30 fps. <a href="../../images/cs498gc/a4_ta_demos/a4_ref_part2_exploration_loop.gif">GIF version (first 90 s of simulation time)</a></p>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
+                        <h4>Watching the map grow</h4>
+                        <video class="ta-video" style="max-width: 480px; margin-left: auto; margin-right: auto;" controls muted loop playsinline preload="none" width="960" height="1164"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.jpg"
+                               aria-label="Reference solution, Part B: the SLAM Toolbox occupancy grid grows from the first scan to the final map">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.gif" width="600" height="728" loading="lazy" alt="Reference solution, Part B: the SLAM Toolbox occupancy grid grows from the first scan to the final map">
+                        </video>
+                        <p class="mt-2 mb-1">The occupancy grid of that drive, one frame per <code>/map</code> message in its rosbag (179 map updates), from the first scan to the final map (white: free space, black: obstacle edges, grey: unknown). The final map is held for 2 s. About 23x simulation time.</p>
+                        <p class="small mb-0"><a href="../../images/cs498gc/a4_ta_demos/a4_ref_part2_slam_map_growth.gif">GIF version (2x the video's speed)</a></p>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B</span>
+                        <h4>The finished map</h4>
+                        <a href="../../images/cs498gc/a4_ta_demos/a4_ref_part2_saved_occupancy_map.png"><img class="ta-still" style="max-width: 480px; margin-left: auto; margin-right: auto;" src="../../images/cs498gc/a4_ta_demos/a4_ref_part2_saved_occupancy_map.png" width="703" height="852" loading="lazy" alt="Final 2D occupancy map of the Mars world from the Part B reference solution"></a>
+                        <p class="mt-2 mb-0">The map saved at the end of the drive with the map saver of Nav2's map server (no other part of Nav2 ran): 703 x 852 cells at 0.05 m per cell, about 35.2 m x 42.6 m (white: free space, black: obstacle edges, grey: unknown). Each of the world's nine obstacles appears once and close to its place: every occupied cell lies within 0.31 m of an obstacle's true footprint, and some outlines are drawn thick or doubled inside that margin. Two rocks that almost touch (their centres are 0.7 m apart) share one outline. The lower part of the map is open ground with nothing for the lidar to hit: for 133 s of the drive the nearest obstacle is more than 20 m away, close to the lidar's 25 m range, and almost half of all scans (2,232 of 4,721) return fewer than 20 of their 810 beams, so the free space there is drawn in streaks. Over the whole drive the SLAM pose is 0.56 m RMSE from ground truth (maximum 0.95 m). This is the second of two runs with the same commands; the first, not shown because its screen recording caught the mouse pointer, gave 0.60 m RMSE (maximum 1.04 m).</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="ref-subhead" id="ref-part-b-bonus">Part B bonus: dust storm and race lap</h3>
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B bonus</span>
+                        <h4>SLAM in a simulated dust storm, compared with clear air</h4>
+                        <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1280" height="720"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_bonus_dust_storm.jpg"
+                               aria-label="Side-by-side recording of the same robot route in clear air (left) and in a Mars dust storm (right): robot camera views on top, live SLAM maps below, and a strip of metrics along the bottom">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_bonus_dust_storm.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_bonus_dust_storm.jpg" width="1280" height="720" loading="lazy" alt="Side-by-side recording of the same robot route in clear air (left) and in a Mars dust storm (right): robot camera views on top, live SLAM maps below, and a strip of metrics along the bottom">
+                        </video>
+                        <p class="mt-2 mb-2 ref-lead">One scripted two-lap route around a rock, driven twice: once in clear air (left) and once in a simulated dust storm (right). The storm model shortens the lidar's range and adds backscatter returns from the dust and range noise. SLAM pose error grows from 0.060 m RMSE in clear air to 0.636 m in the storm, and inside the 23 x 19 m evaluation window the storm map contains 8.37 m&sup2; of phantom obstacles. This is a controlled comparison in simulation, not a navigation test: the route is driven on ground truth, SLAM only estimates, and there is one storm strength. The video shows one pair of runs. On a second computer, three storm runs with different lidar noise seeds had a mean pose RMSE of 0.532 m (range 0.499&ndash;0.591 m).</p>
+                        <details class="ref-details">
+                            <summary>Measurement details<span class="visually-hidden">: dust storm comparison</span></summary>
+                        <p class="mt-2 mb-1">The same scripted two-lap route around a rock (69.2 m) driven twice in the Mars world of the 15-waypoint mission above (a flat Mars plane with rocks, not the Mars Thanksgiving world), the storm run in a dust-storm copy of that world: clear on the left, dust storm on the right. Top row: the robot camera as seen; bottom row: the live SLAM Toolbox map with the ground-truth path (green), the SLAM pose estimate (blue, dashed) and the lidar returns that SLAM used (orange). Video 37.0 s, about 4x simulation time. The small titles above the two map panels give the pose error at that instant, not the RMSE; in the poster frame, 103.5 s into the route, they read 0.06 m and 1.27 m.</p>
+                        <p class="mb-1">SLAM pose error grows from 0.060 m RMSE when clear to 0.636 m in the storm (maximum 1.47 m). Inside the fixed 23 x 19 m evaluation window that the map panels show, the storm map holds 8.37 m&sup2; of phantom obstacles (occupied cells more than 0.25 m from the true footprint of any obstacle), and only 37.3 % of its occupied cells there lie within 0.25 m of a true footprint (100 % when clear). SLAM makes 58 map-to-odom corrections larger than 10 cm or 2&deg;, against 28 when clear. The camera's RMS contrast drops from 0.112 to 0.047.</p>
+                        <p class="small mb-0">Storm model: Gazebo particle emitters upwind; lidar extinction of 0.06 per metre in both directions (visibility 65 m), dust backscatter returns and range noise; camera haze computed from the depth image, plus sensor noise. Gazebo Harmonic does not render the world's fog, so the visible haze comes from this camera model. The route is driven on the simulator's ground-truth pose, so SLAM only estimates the pose and never steers. SLAM Toolbox 2.8.5 ran online async with loop-closure thresholds lowered from the values used in the 15-waypoint mission above, the same in both runs; with that mission's values neither run closed a loop and the errors were 0.055 m (clear) and 0.665 m (storm). All storm runs used the same storm strength. The seed fixes only that model's random draws; the simulator, the dust particles and SLAM Toolbox are not synchronised to it. A repeat of both runs on a second computer with identical settings and the same seed gave 0.505 m RMSE in the storm (maximum 1.14 m), 0.062 m in clear air and 7.89 m&sup2; of phantom obstacles. Two more storm runs on that second computer used different lidar noise seeds. The three runs on that machine exclude the video run. The spread includes simulator and SLAM timing variation as well as changes in lidar noise. The storm model is a simple, physically motivated sensor model, not a radiative-transfer simulation. Web video 1280 x 720, 24 fps.</p>
+                        <div class="table-responsive mt-2">
+                            <table class="table table-mars table-sm ref-metrics mb-2">
+                                <caption class="caption-top">Three storm runs on the second computer, same two-lap route and storm strength</caption>
+                                <thead><tr><th scope="col">Lidar seed</th><th scope="col">Pose RMSE</th><th scope="col">Phantom obstacle area</th></tr></thead>
+                                <tbody>
+                                    <tr><td>20261009</td><td data-label="Pose RMSE">0.505 m</td><td data-label="Phantom obstacle area">7.89 m&sup2;</td></tr>
+                                    <tr><td>20261010</td><td data-label="Pose RMSE">0.591 m</td><td data-label="Phantom obstacle area">8.91 m&sup2;</td></tr>
+                                    <tr><td>20261011</td><td data-label="Pose RMSE">0.499 m</td><td data-label="Phantom obstacle area">7.81 m&sup2;</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="small mb-0">Mean of the three run-level RMSEs: 0.532 m (range 0.499&ndash;0.591 m). Mean phantom obstacle area in the same evaluation window: 8.20 m&sup2; (range 7.81&ndash;8.91 m&sup2;). With only three runs, these ranges describe the observed variation.</p>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Part B bonus</span>
+                        <h4>A timed lap around the dinner table</h4>
+                        <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1280" height="720"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_bonus_race_lap.jpg"
+                               aria-label="Race lap recording: Gazebo view of the Husky and UR3 driving around a dinner table on Mars, with a lap timer reading 27.00 s, a table of gate splits and a top-down map of the course">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_bonus_race_lap.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_bonus_race_lap.jpg" width="1280" height="720" loading="lazy" alt="Race lap recording: Gazebo view of the Husky and UR3 driving around a dinner table on Mars, with a lap timer reading 27.00 s, a table of gate splits and a top-down map of the course">
+                        </video>
+                        <p class="mt-2 mb-2 ref-lead">A timed lap of an eight-gate course around the Thanksgiving table, with the robot steering on its SLAM pose. It finishes in 27.00 s of simulated time, passes all 8 gates and keeps its footprint at least 0.374 m from every scored obstacle. The SLAM pose error is 0.10 m RMSE against ground truth. Wheel odometry alone ends the lap 7.8 m off (3.95 m RMSE), almost all of it from one event at the start line, where its heading error grows to about 46 degrees within 2.5 s. The gates are not the ones in the reference solution's first race script: on those the middle gates run through two chairs and the same steering law got stuck on the table after 3 of 8 gates, so this lap uses gates moved south of the table, with the same start, finish, number of gates and radii.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details<span class="visually-hidden">: race lap</span></summary>
+                        <p class="mt-2 mb-1">A timed lap of an 8-gate course around the Thanksgiving table, in a race copy of an earlier build of the Mars Thanksgiving world (four chairs, one rover guest, a start line and a finish line; Mars gravity 3.711 m/s&sup2;, ground friction 0.8, dust particles off). The Husky + UR3 steers on its SLAM Toolbox pose. Lap time 27.00 s of simulated time; 8 of 8 gates passed inside their radius on ground truth; 0 contacts with the 12 scored obstacles (a 2D check of a 1.00 x 0.70 m footprint at the ground-truth pose, with no contact sensor; the start and finish strips are not among the 12); minimum footprint clearance 0.374 m; 12.05 m driven at 0.45 m/s on average. The clock runs from entering the start gate's 0.5 m radius to entering the finish gate's 0.8 m radius, so the timed path ends about 0.7 m before the painted finish line. This is one run.</p>
+                        <p class="mb-1">The speed command is capped at 0.6 m/s; the ground-truth speed briefly reaches 0.676 m/s. From the go signal to the finish the SLAM pose error is 0.10 m RMSE (0.40 m at worst). Wheel odometry alone is 3.95 m RMSE off and 7.8 m off at the finish gate. This is one event, not gradual drift. The start line is a 0.3 m wide, 2 cm high strip with a collision shape. In the 2.5 s after the start gate, with a left turn commanded, the odometry heading error grows to 46 degrees while the ground-truth heading changes by less than 6 degrees: the first 15 degrees in the half second in which the robot hardly moves (ground-truth speed at most 0.05 m/s with up to 0.6 m/s commanded), its centre about 0.34 m before the strip, the rest as it drives onto and over the strip. The heading error then stays between 38 and 52.5 degrees, so the position error grows with distance. The likely cause is wheel slip at the strip; no contact force was logged. An EKF that adds the IMU ran beside the stack, was not used for steering or by SLAM, and was 1.01 m RMSE off. The timer and splits count simulated seconds; the simulation ran slightly slower than real time, so the 27.00 s lap takes about 30 s of video.</p>
+                        <p class="small mb-0">On the gate positions of the first race script the middle gates run through two chairs, and the same steering law got stuck on the table after 3 of 8 gates. This lap uses adapted gates moved south of the table, with the same start, finish, number of gates and radii. Web video 41.4 s, 1280 x 720, 30 fps.</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="ref-subhead" id="ref-ec-3d">Extra credit: 3D reconstruction</h3>
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 3D</span>
+                        <h4>Five 3D reconstruction models, 200 RGB frames, one ground truth</h4>
+                        <video class="ta-video" controls muted loop playsinline preload="none" width="1280" height="720"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_v3_3d_all_models_aligned_grid.jpg"
+                               aria-label="Video grid of six point clouds of the Mars Thanksgiving dinner table seen by the same orbiting camera: ground truth and the reconstructions of VGGT-Omega, VGGT, MUSt3R, CUT3R and TTT3R, each labelled with its F-score and camera error">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_v3_3d_all_models_aligned_grid.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_3d_all_models_aligned_grid.jpg" width="1280" height="720" loading="lazy" alt="Video grid of six point clouds of the Mars Thanksgiving dinner table seen by the same orbiting camera: ground truth and the reconstructions of VGGT-Omega, VGGT, MUSt3R, CUT3R and TTT3R, each labelled with its F-score and camera error">
+                        </video>
+                        <p class="mt-2 mb-2 ref-lead">Because the scene is simulated, its true geometry is known. For this test both turkeys are parked, so the scene is static. Five reconstruction models (VGGT-Omega, VGGT, MUSt3R, CUT3R and TTT3R) each received the same 200 RGB frames from one camera loop around the dinner table, with no depth, camera poses or intrinsics. Each result is aligned to the ground truth with its own Sim(3), fitted on its camera centres, and filmed here by the same orbiting camera. It is one synthetic scene: a worked example, not a benchmark.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details<span class="visually-hidden">: five-model 3D comparison</span></summary>
+                        <p class="mt-2 mb-1">Static recording of the Mars Thanksgiving world (both turkeys parked, one above and one under the table): 200 RGB frames of 640 x 480 on one closed camera loop of radius 2.5 m around the table (15.76 m path). Each model received only the RGB frames, with no depth, poses, intrinsics or labels. Each reconstruction is then moved into the ground-truth frame with its own Sim(3), a Umeyama fit on its 200 camera centres, and compared with a ground-truth cloud built from the simulator's depth and poses (2 cm voxels; scores on a scene crop of 5 m radius around the table centre). The video films all six clouds with one orbiting virtual camera, with the same crop, voxel size and point size.</p>
+                        <p class="mb-1">Model settings: every model ran once on all 200 frames, in order. VGGT-Omega: checkpoint VGGT-Omega-1B-512, code commit 48b23c8, input 592 x 448, bfloat16 autocast. VGGT: checkpoint VGGT-1B, commit a288dd0, input 518 x 392, bfloat16 autocast. MUSt3R: checkpoint MUSt3R_512, commit 6e2b1ec, input 512 x 384, bfloat16, sequence mode with 50 evenly spaced keyframes in memory, no retrieval model and no refinement pass (MUSt3R ran on a second computer of the same type as the one that ran the other four models). CUT3R: checkpoint cut3r_512_dpt_4_64, commit 8bc15dc, input 512 x 384, 32-bit floats. TTT3R: the same CUT3R checkpoint with TTT3R's test-time state update, commit edd6d8c, input 512 x 384, 32-bit floats, no state reset over the 200 frames. Before scoring, each model's cloud keeps the 60 % of pixels with the highest confidence from that model (the lowest 40 % are dropped) and is then averaged in 2 cm voxels.</p>
+                        <p class="mb-1">These settings were chosen once and were not tuned, and they are not in every case what a model's repository shows. VGGT-Omega ran with the VGGT-Omega-1B-512 checkpoint, which its authors' README lists as "Recommended for in-the-wild applications, no benchmarking"; their retrained 416 checkpoint, which they name as the reference for comparisons on their reported benchmarks, was not run here. This scene is new and is not one of those benchmarks. VGGT-Omega's README example runs without mixed precision; this run used bfloat16 autocast. TTT3R's README examples reset its state every 100 or 50 frames; this run kept the default of TTT3R's demo script, which does not reset within 200 frames. MUSt3R's README selects SLAM keyframes by default for longer videos and suggests one or two refinement passes for loop closure; this run used evenly spaced keyframes and no refinement pass, and this camera path is a closed loop. A different setting could change a row.</p>
+                        <p class="mb-1">The alignment uses only the camera centres; no cloud-to-cloud refinement is applied. A camera path that drifts therefore also lowers that model's F-score, so the CUT3R row combines pose error and geometry error. The corrected principal point fits the ground plane better (median ground height 0.6 mm against 2.3 mm).</p>
+                        <p class="mb-1">Other methods were also run on recordings of this scene, outside this comparison, and are not in the table: <a href="https://arxiv.org/abs/2406.09756" target="_blank" rel="noopener">MASt3R</a>, <a href="https://arxiv.org/abs/2507.13347" target="_blank" rel="noopener">Pi3</a> and <a href="https://arxiv.org/abs/2601.19887" target="_blank" rel="noopener">VGGT-SLAM 2.0</a>. VGGT-SLAM 2.0 (VGGT-1B backbone) was scored on this same recording and crop from a map built from 13 keyframes (frames 0 to 146 of the 200): F-score 0.528 at 5 cm and 0.736 at 10 cm, camera ATE 4.0 cm RMSE over those 13 keyframes. That is not like for like with the five rows, which use all 200 frames, so it is not ranked here.</p>
+                        <p class="small mb-0">In this run CUT3R's estimated camera path is 48.4 cm RMSE from the true one after alignment, so its cloud visibly does not line up with ground truth. Several tiles show floating sheets or streaks of stray points, most clearly those of MUSt3R, CUT3R and TTT3R; which objects they come from was not measured. Black patches at the seat ends of the ground-truth tile are ground that no camera saw. Video 20 s, 1280 x 720, 30 fps; the render crop is 3.75 m around the table centre.</p>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 3D</span>
+                        <h4>The best reconstruction up close: VGGT-Omega</h4>
+                        <video class="ta-video" controls muted loop playsinline preload="none" width="960" height="540"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_v3_3d_best_model_orbit.jpg"
+                               aria-label="Orbit around the VGGT-Omega point cloud of the Thanksgiving table, with the true camera loop as a white line and the predicted camera positions as orange dots on it">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_v3_3d_best_model_orbit.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_3d_best_model_orbit.jpg" width="960" height="540" loading="lazy" alt="Orbit around the VGGT-Omega point cloud of the Thanksgiving table, with the true camera loop as a white line and the predicted camera positions as orange dots on it">
+                        </video>
+                        <p class="mt-2 mb-1">The VGGT-Omega cloud (1 cm voxels) after its Sim(3) alignment, with the ground-truth camera path as a white line and VGGT-Omega's own 200 predicted camera centres as orange dots, which follow the loop: camera ATE 2.4 cm RMSE (median 1.3 cm, max 6.9 cm).</p>
+                        <p class="small mb-0">The video label shows the original scene-crop scores. The table below gives the corrected scores. Video 20 s, 960 x 540, 30 fps.</p>
+                    </div>
+                </div>
+
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 3D</span>
+                        <h4>How well VGGT-Omega matches: ground truth drawn over its cloud</h4>
+                        <a href="../../images/cs498gc/a4_ta_demos/a4_v3_3d_alignment_overlay.jpg"><img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_3d_alignment_overlay.jpg" width="1600" height="900" loading="lazy" alt="Still image with the ground-truth points in light grey sitting on the orange reconstruction, in a 3/4 view and a top view"></a>
+                        <p class="mt-2 mb-1">Ground truth drawn as light-grey dots on top of the VGGT-Omega cloud (orange, shaded by its own brightness) with the ground below 15 cm removed, in a 3/4 view of the dinner and a top view with a 1 m scale bar; where the grey dots sit on orange surfaces, the reconstruction matches the true geometry.</p>
+                        <p class="small mb-0">The still draws the model in one orange hue instead of its own colours, because the grey rovers could not be told apart from the grey ground-truth dots. Still 1600 x 900.</p>
+                    </div>
+                </div>
+
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 3D</span>
+                        <h4>Scores for all five models</h4>
+                        <p class="small mb-2"><strong>Correction, December 24, 2026.</strong> We recomputed the geometry scores using (319.5, 239.5) instead of (320, 240) for the ground-truth principal point. Camera trajectories and model rankings are unchanged.</p>
+                        <div class="table-responsive">
+                            <table class="table table-mars table-sm ref-metrics mb-2">
+                                <thead>
+                                    <tr><th scope="col">Model</th><th scope="col">Camera ATE (RMSE)</th><th scope="col">Median accuracy</th><th scope="col">Median completeness</th><th scope="col">F-score at 5 cm</th><th scope="col">F-score at 10 cm</th><th scope="col">F-score at 5 cm, objects only</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><strong>VGGT-Omega</strong> (best)</td><td data-label="Camera ATE (RMSE)">2.4 cm</td><td data-label="Median accuracy">2.6 cm</td><td data-label="Median completeness">1.0 cm</td><td data-label="F-score at 5 cm"><strong>0.797</strong></td><td data-label="F-score at 10 cm">0.905</td><td data-label="F-score at 5 cm, objects only">0.59</td></tr>
+                                    <tr><td>VGGT</td><td data-label="Camera ATE (RMSE)">3.3 cm</td><td data-label="Median accuracy">8.0 cm</td><td data-label="Median completeness">1.9 cm</td><td data-label="F-score at 5 cm">0.498</td><td data-label="F-score at 10 cm">0.706</td><td data-label="F-score at 5 cm, objects only">0.32</td></tr>
+                                    <tr><td>TTT3R</td><td data-label="Camera ATE (RMSE)">7.8 cm</td><td data-label="Median accuracy">32.7 cm</td><td data-label="Median completeness">3.1 cm</td><td data-label="F-score at 5 cm">0.340</td><td data-label="F-score at 10 cm">0.529</td><td data-label="F-score at 5 cm, objects only">0.20</td></tr>
+                                    <tr><td>MUSt3R</td><td data-label="Camera ATE (RMSE)">5.9 cm</td><td data-label="Median accuracy">12.1 cm</td><td data-label="Median completeness">4.0 cm</td><td data-label="F-score at 5 cm">0.269</td><td data-label="F-score at 10 cm">0.564</td><td data-label="F-score at 5 cm, objects only">0.25</td></tr>
+                                    <tr><td>CUT3R</td><td data-label="Camera ATE (RMSE)">48.4 cm</td><td data-label="Median accuracy">31.8 cm</td><td data-label="Median completeness">6.3 cm</td><td data-label="F-score at 5 cm">0.207</td><td data-label="F-score at 10 cm">0.350</td><td data-label="F-score at 5 cm, objects only">0.12</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="mb-0">VGGT-Omega has the best value in every column of this table. The rule used to name one model best (highest scene-crop F-score at 5 cm, ties broken by the lower camera ATE) was written into the script that builds the results summary before any score of this recording was computed (two of the five reconstructions already existed by then). It was not registered with a third party, and it was carried over unchanged from a run two days earlier on an earlier build of this scene, where VGGT-Omega also came first. Accuracy is the median distance from the prediction to ground truth, completeness the median distance from ground truth to the prediction. 69 % of the scored ground-truth points are at most 15 cm high, mostly flat ground, which makes the 5 cm F-score lenient to sideways errors. In the original evaluation with (320, 240), moving the VGGT-Omega cloud 30 cm sideways lowers its F-score only from 0.800 to 0.685, while moving it 30 cm vertically lowers it to 0.144. The column F-score at 5 cm, objects only, scores only the objects (points more than 15 cm high in both clouds): VGGT-Omega and VGGT keep the first two places and CUT3R the last. MUSt3R and TTT3R are close: TTT3R is ahead on the F-score at 5 cm and on median completeness, MUSt3R on camera ATE, median accuracy, the F-score at 10 cm and the objects-only F-score, so read the middle of the table as a tie.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <h3 class="ref-subhead" id="ref-ec-4d">Extra credit: 4D dynamic reconstruction</h3>
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 4D</span>
+                        <h4>4D with moving turkeys: the rule picked CUT3R, for the wrong reason</h4>
+                        <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1920" height="1080"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_v3_4d_cut3r.jpg"
+                               aria-label="Side-by-side video. Left: camera frames of the Mars Thanksgiving table with orange, cyan and magenta moving points. Right: a slowly turning 3D point cloud of the scene with dashed white true turkey paths, solid coloured matched tracks, the true and estimated camera paths, and a legend. The cyan track sits mostly on the empty chair beside the table, not on the running turkey.">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_cut3r.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_cut3r.jpg" width="1920" height="1080" loading="lazy" alt="Side-by-side video. Left: camera frames of the Mars Thanksgiving table with orange, cyan and magenta moving points. Right: a slowly turning 3D point cloud of the scene with dashed white true turkey paths, solid coloured matched tracks, the true and estimated camera paths, and a legend. The cyan track sits mostly on the empty chair beside the table, not on the running turkey.">
+                        </video>
+                        <p class="mt-2 mb-2 ref-lead">With both turkeys moving, the question is whether a reconstruction is good enough to find what moves and keep track of it. The scene is simulated, so the true path of each turkey is known; it is one synthetic scene and one recording, a worked example, not a benchmark. None of the three models, as run here, outputs motion labels or tracks: one motion test and one tracker are applied to each model's reconstruction. A selection rule was fixed in advance, and it picked CUT3R, but the pick does not hold up. No model reached 50 % coverage of both turkeys (coverage: of the frames in which a turkey's body centre is visible, the share that have a track matched to it), and CUT3R came first only because the rule's 1.0 m matching gates counted the empty chair as the running turkey: all 76 of its running-turkey matches sit mostly on the chair. Checked afterwards: without the chair matches the same rule would pick VGGT-Omega, and the pick also depends on the gates (with both gates set to the same value, the rule picks VGGT-Omega only from 0.49 m to 0.65 m and at 0.69 m, and CUT3R at every other value from 0.44 m to 1.20 m, the largest tried).</p>
+                        <details class="ref-details">
+                            <summary>Measurement details<span class="visually-hidden">: 4D, CUT3R</span></summary>
+                        <p class="mt-2 mb-1">4D reconstruction of the Mars Thanksgiving world from the 200 RGB frames of one camera loop around the dinner table. None of the three models, as run here, outputs motion labels or tracks. The moving points come from one test applied to every model's reconstruction: a point counts as moving when other frames of the same reconstruction see through the place where it was. The moving points of each frame are clustered and the clusters are linked into tracks. No ground truth is used until the scoring. Left: each input frame with the points this test marks as moving in CUT3R's reconstruction, coloured by the turkey each track was matched to (magenta: a track that matched no turkey). Right: the same points in 3D after aligning the reconstructed camera path to the true one (camera error 0.404 m RMSE). Solid lines are the matched tracks, dashed white lines the true body-centre paths (one lap), white rings the true body centres and the grey disc, when in view, the true camera position of the current frame.</p>
+                        <p class="mb-1">Model settings: CUT3R, checkpoint cut3r_512_dpt_4_64, input 512 x 384, 32-bit floats; TTT3R, the same CUT3R weights with its own state update, input 512 x 384, 32-bit floats, no state reset over the 200 frames (the default of its demo script; its README examples reset every 100 or 50 frames); VGGT-Omega, checkpoint VGGT-Omega-1B-512 (see the note on this checkpoint in the 3D section), input 592 x 448, bfloat16 autocast. Each model received all 200 frames of 640 x 480 in order. Code commits as in the 3D section above.</p>
+                        <p class="mb-1">CUT3R is <strong>picked by the rule fixed in advance</strong>. The rule and its 1.0 m gates were written to a file before any model was given the moving-turkey recording and before that recording was scored. This rests on file times on the machines that ran the evaluation: the rule was not registered with a third party. The selection rule, the 1.0 m gates and the way the track filter is set were carried over from a run two days earlier on an earlier build of the scene, where they had been applied to CUT3R and TTT3R and the rule picked TTT3R; the set of visible frames and the body-centre point of the running turkey were defined anew in this file, before any scoring. No model reached 50 % coverage of both turkeys, so the rule takes the highest mean coverage. CUT3R's matches cover 42.4 % of the visible frames of each turkey (78 of the 184 frames in which the flying turkey's body centre is visible, 61 of the 144 for the running turkey), and it wins only because the rule's 1.0 m gates count the empty chair as the running turkey: all 76 of its running-turkey matches lie mostly on the empty chair, not on the turkey. The match counts printed in the video (85 and 76) also include frames in which the body centre is hidden. Checked after the fact, not used for the pick: without the chair track the same rule would pick VGGT-Omega. In a sweep of both gates together from 0.30 m to 1.20 m in 0.01 m steps the same rule picks VGGT-Omega for 0.49 m to 0.65 m and at 0.69 m, and CUT3R for 0.44 m to 0.48 m, 0.66 m to 0.68 m and 0.70 m to 1.20 m; below 0.44 m no model has a match.</p>
+                        <p class="mb-1">The track filter is set per model on the static twin recording, where both turkeys are parked and every track is false: the least strict of 12 settings (tracks of at least 20, 30, 40 or 60 of the 200 frames; clusters of at least 20, 40 or 80 points) that leaves no track there. That gives 60 frames and 20 points for VGGT-Omega and 40 frames and 80 points for TTT3R. No setting removed every static track for CUT3R, so it runs with the setting that leaves the fewest, 2 tracks: 60 frames and 40 points. The rule therefore tolerated 2 false tracks for CUT3R and none for the other two models.</p>
+                        <p class="mb-1">CUT3R's flying-turkey track is not evidence of motion either: in the static twin recording, where both turkeys are parked, the same motion test and tracker still keep a 68-frame track on the parked flying turkey in CUT3R's reconstruction. In this recording its flying-turkey matches lie mostly on the turkey in 37.5 % of the visible frames (post-hoc label check); in 16 of its 85 flying-turkey matches the points come mostly from a rocket model in the background of the image, which lies next to the turkey's path in CUT3R's reconstruction.</p>
+                        <p class="mb-1"><a href="https://arxiv.org/abs/2503.21761" target="_blank" rel="noopener">Uni4D</a> was not one of the three models in this comparison. The rule file listed it as optional with a 45-minute time limit. It was not run with the three models; it was run afterwards and took about 34 minutes per recording, about 68 minutes for the two recordings together, which is inside the limit only if the limit is counted per recording. Its pipeline was not run exactly as published: its own moving-object segmentation step was replaced by a mask taken from the motion test on VGGT-Omega's reconstruction (no ground truth), as the rule file required. As in its published experiment configuration, it was given the true camera intrinsics, which the three models of the comparison did not receive, and its depth maps (UniDepth, computed with those intrinsics) and point tracks (CoTracker3) came from the tools its own pipeline uses. Two further changes were made for this run: its deterministic flag was switched off, and CoTracker3's correlation was evaluated in chunks. In this setup its camera path came out far from the true one in both recordings (1.461 m RMSE with the turkeys moving and 1.710 m on the static twin, where nothing moves), no track passed the filter (0 % coverage of both turkeys), and the pick did not change. Read this as the outcome of this setup, not as a measurement of Uni4D.</p>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 4D</span>
+                        <h4>4D: tracks in VGGT-Omega's reconstruction follow the flying turkey; those on the running one are too short to count</h4>
+                        <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1920" height="1080"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_v3_4d_vggt_omega.jpg"
+                               aria-label="Side-by-side video. Left: camera frames of the Mars Thanksgiving table with orange moving points on the flying turkey and, early on, on a bottle on the table. Right: a slowly turning 3D point cloud with the orange points near the dashed white true path of the flying turkey (early on, at the bottle on the table); no points are matched to the running turkey under the table.">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_vggt_omega.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_vggt_omega.jpg" width="1920" height="1080" loading="lazy" alt="Side-by-side video. Left: camera frames of the Mars Thanksgiving table with orange moving points on the flying turkey and, early on, on a bottle on the table. Right: a slowly turning 3D point cloud with the orange points near the dashed white true path of the flying turkey (early on, at the bottle on the table); no points are matched to the running turkey under the table.">
+                        </video>
+                        <p class="mt-2 mb-2 ref-lead">VGGT-Omega recovers the camera path most accurately of the three models (0.025 m RMSE). Tracks in its reconstruction are matched to the flying turkey in 62.5 % of the frames in which that turkey's body centre is visible, and in 46.2 % the matched points sit mostly on the turkey itself. The motion test does pick up the running turkey in its reconstruction: 82 % of that turkey's sampled pixels are marked as moving (73 % for the flying one). But none of its running-turkey tracks lasts the 60 of 200 frames that VGGT-Omega's track filter requires (checked afterwards with ground-truth labels: the longest lasts 41), so its coverage of that turkey is scored as 0 %.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details<span class="visually-hidden">: 4D, VGGT-Omega</span></summary>
+                        <p class="mt-2 mb-1">Same scene, inputs and layout as the CUT3R video. VGGT-Omega has the most accurate camera path of the three models (0.025 m RMSE). Over all sampled turkey pixels the motion test marks 73 % of the flying turkey's pixels and 82 % of the running turkey's pixels as moving. The same test also marks 16 % of the static table's confidence-passing pixels as moving, so these shares show that the motion is picked up, not that the test is selective.</p>
+                        <p class="mb-1">Tracks in its reconstruction that are matched to the flying turkey cover 62.5 % of the visible frames (115 of 184), and in 46.2 % of the visible frames the matched points lie mostly on the turkey itself (post-hoc label check). Its other 33 matches, all in the first 48 frames, lie at a bottle on the table. The flying turkey's points are placed about 0.45 m too far from the camera. No track is matched to the running turkey (0 % coverage): its running-turkey tracks (identified afterwards with ground-truth labels; 32, 20, 41 and 21 frames long) are shorter than the 60 of 200 frames that its track filter requires (the first 4D card says how each model's filter was set). Checked afterwards: with tracks of at least 20 frames and clusters of at least 80 points, a setting that leaves 2 tracks on the static twin recording (as many as CUT3R's own filter setting leaves), tracks in its reconstruction cover the flying turkey in 86.4 % and the running turkey in 52.1 % of the visible frames; 2 of the 10 tracks kept with that setting match no turkey.</p>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 4D</span>
+                        <h4>4D: TTT3R recovers the camera path; no track on either turkey passes the track filter</h4>
+                        <video class="ta-video ta-hud" controls muted loop playsinline preload="none" width="1920" height="1080"
+                               poster="../../images/cs498gc/a4_ta_demos/a4_v3_4d_ttt3r.jpg"
+                               aria-label="Side-by-side video. Left: camera frames of the Mars Thanksgiving table; the only coloured points are a magenta false track, mostly on a rock seat, for part of the video, and no coloured points fall on either turkey. Right: a slowly turning 3D point cloud with the dashed white true paths of both turkeys and the camera paths.">
+                            <source src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_ttt3r.mp4" type="video/mp4">
+                            <img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_ttt3r.jpg" width="1920" height="1080" loading="lazy" alt="Side-by-side video. Left: camera frames of the Mars Thanksgiving table; the only coloured points are a magenta false track, mostly on a rock seat, for part of the video, and no coloured points fall on either turkey. Right: a slowly turning 3D point cloud with the dashed white true paths of both turkeys and the camera paths.">
+                        </video>
+                        <p class="mt-2 mb-1">Same scene, inputs and layout as the CUT3R video. TTT3R recovers the camera path well (0.080 m RMSE), but no track on either turkey passes its filter: its coverage is 0 % for both. TTT3R's track filter (tracks of at least 40 of the 200 frames, clusters of at least 80 points) keeps one track, 43 frames long, and it is a false track that lies mostly on a rock seat (shown in magenta), not on either turkey. Checked afterwards: with the least strict filter setting (tracks of at least 20 of the 200 frames, clusters of at least 20 points) tracks in TTT3R's reconstruction cover the flying turkey in 76.1 % of the visible frames, but that setting also leaves 36 tracks on the static twin recording, where every track is false, and 21 of the 39 tracks it keeps on the moving-turkey recording match no turkey. TTT3R ran here without a state reset over the 200 frames, the default of its demo script; its README examples reset every 100 or 50 frames.</p>
+                    </div>
+                </div>
+
+                <div class="col-12 mb-4">
+                    <div class="resource-item h-100">
+                        <span class="badge ta-badge mb-2">Reference solution &middot; Extra credit, 4D</span>
+                        <h4>From above: where the tracks in each reconstruction landed</h4>
+                        <a href="../../images/cs498gc/a4_ta_demos/a4_v3_4d_topdown_tracks.jpg"><img class="ta-still" src="../../images/cs498gc/a4_ta_demos/a4_v3_4d_topdown_tracks.jpg" width="1920" height="1080" loading="lazy" alt="Two top-down plots side by side, flying turkey on the left and running turkey on the right, each with the table top, the empty chair, the bottle and the dashed black true path of the turkey. Left: green VGGT-Omega and red CUT3R dots along the path, green crosses at the bottle and red crosses along the lower right part of the path. Right: only red CUT3R crosses, all at the empty chair, on it or just next to it. TTT3R, blue in the legend, has no match."></a>
+                        <p class="mt-2 mb-2 ref-lead">The clearest view of the 4D result on this one simulated scene, seen from above. A dot is a match that sits mostly on the turkey; a cross is a match the rule accepted although its points come mostly from another object. In the right panel, every CUT3R match for the running turkey is a cross on or beside the empty chair.</p>
+                        <details class="ref-details">
+                            <summary>Measurement details<span class="visually-hidden">: 4D tracks seen from above</span></summary>
+                        <p class="mt-2 mb-1">Seen from above in the ground-truth frame: the moving-point tracks that the scoring matched to each turkey (1.0 m gate), for all three models, against the true body-centre paths (dashed, one lap) of the turkey flying above the table (left) and the turkey running under it (right). Colours mark the model, not the turkey. A dot is a match whose points lie mostly on that turkey; an x is a match inside the gate whose points come mostly from another object in the image: the empty chair (all 76 CUT3R running-turkey matches), a rocket model in the background (16 CUT3R flying-turkey matches) and points at a bottle on the table (33 VGGT-Omega flying-turkey matches). TTT3R has no matched frame. In the legend, coverage counts only the frames in which the turkey's body centre is visible (CUT3R 78 of 184 and 61 of 144, VGGT-Omega 115 of 184); the matched-frame counts (85, 76 and 118) also include frames in which it is hidden. Uni4D was run afterwards and is not drawn here (see the first 4D card).</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="ref-subhead" id="ref-results">Key results</h3>
+            <div class="table-responsive">
+                <table class="table table-mars mb-4">
+                    <thead>
+                        <tr>
+                            <th scope="col">Run</th>
+                            <th scope="col">What ran</th>
+                            <th scope="col">Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Part B: waypoint mission (Mars Thanksgiving world)</td>
+                            <td>Mars Thanksgiving world with both turkeys moving; SLAM Toolbox on lidar and wheel odometry, A* + DWA planner of the reference solution; an EKF ran beside the stack and was recorded, not used by SLAM or the planner</td>
+                            <td>11 of 11 waypoints reached; ground-truth distance to the goal at arrival 0.307 m mean (max 0.354 m); 68.5 m driven in 212.9 s of simulation time</td>
+                        </tr>
+                        <tr>
+                            <td>Part B: waypoint mission (Mars world)</td>
+                            <td>Mars world; SLAM Toolbox on lidar and wheel odometry, A* + DWA planner of the reference solution; an EKF ran beside the stack and was recorded, not used by SLAM or the planner</td>
+                            <td>15 of 15 waypoints reached; ground-truth distance to the goal at arrival 0.256 m mean (max 0.395 m); 387.3 s rosbag (wall-clock)</td>
+                        </tr>
+                        <tr>
+                            <td>Part B: scripted mapping drive (Mars world)</td>
+                            <td>Mars world; SLAM Toolbox on lidar and wheel odometry, a scripted six-leg drive with no planner; an EKF ran beside the stack and was recorded, not used by SLAM</td>
+                            <td>703 x 852 cell map at 0.05 m per cell with each of the 9 obstacles once, every occupied cell within 0.31 m of a true footprint; 179 <code>/map</code> updates; 87.0 m driven in 311.6 s of simulation time; SLAM pose 0.56 m RMSE from ground truth (max 0.95 m)</td>
+                        </tr>
+                        <tr>
+                            <td>Part B bonus: dust storm</td>
+                            <td>The same route in a clear and a dust-storm Mars world (particle emitters, degraded lidar and camera); SLAM Toolbox</td>
+                            <td>Video pair: 0.060 m RMSE (clear) versus 0.636 m (storm), with 0 versus 8.37 m&sup2; of phantom obstacles inside the 23 x 19 m window. Three storm runs on a second computer averaged 0.532 m (range 0.499&ndash;0.591 m).</td>
+                        </tr>
+                        <tr>
+                            <td>Part B bonus: race lap</td>
+                            <td>8-gate course around the Thanksgiving table (adapted gates); steering on the SLAM Toolbox pose</td>
+                            <td>27.00 s lap in simulated time; 8 of 8 gates; 0 footprint contacts with the 12 scored obstacles; minimum clearance 0.374 m</td>
+                        </tr>
+                        <tr>
+                            <td>Extra credit: 3D reconstruction (Mars Thanksgiving world)</td>
+                            <td>VGGT-Omega, VGGT, MUSt3R, CUT3R and TTT3R on 200 RGB frames only; each cloud aligned to ground truth with its own Sim(3)</td>
+                            <td>Best in every column of the score table: VGGT-Omega, F-score 0.797 at 5 cm (0.905 at 10 cm), camera ATE 2.4 cm RMSE</td>
+                        </tr>
+                        <tr>
+                            <td>Extra credit: 4D dynamic reconstruction (Mars Thanksgiving world)</td>
+                            <td>CUT3R, VGGT-Omega and TTT3R on the 200 RGB frames of one camera loop, both turkeys moving; one motion test and tracker applied to each reconstruction without ground truth, then tracks matched to the true turkey positions</td>
+                            <td>Picked by the rule fixed in advance: CUT3R, 42.4 % coverage of the visible frames of each turkey, only because the rule's 1.0 m gates count the empty chair as the running turkey (checked after the fact: without the chair matches it would pick VGGT-Omega; with both gates set to the same value it would pick VGGT-Omega only between 0.49 m and 0.65 m and at 0.69 m, and CUT3R at every other value from 0.44 m to 1.20 m); no model reached 50 % coverage of both turkeys. Camera error 0.025 m (VGGT-Omega), 0.080 m (TTT3R), 0.404 m (CUT3R) RMSE</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="small mt-3">
+                <h3 class="h6 mb-2" id="ref-corrections">Corrections, 20 December 2026</h3>
+                <ul class="mb-0">
+                    <li>Who built it: the first paragraph of this section now names who designed and built the world and the reference solution and says that AI coding agents wrote and debugged the code; before, it said only who recorded the runs.</li>
+                    <li>EKF: in the two waypoint missions, the scripted mapping drive and the race lap an EKF ran beside SLAM Toolbox and was recorded, but SLAM Toolbox, the planner and the race steering did not use it (the dust-storm runs started no EKF); the page said the stack used EKF sensor fusion.</li>
+                    <li>4D motion and tracks: none of the three models, as run here, outputs motion labels or tracks; the motion test and the tracker are steps of the reference pipeline, the same code for every model, with a track filter whose setting is chosen per model. The page had credited the models with finding and tracking the moving points.</li>
+                    <li>4D gates: the statement about other matching gates now gives the full sweep of gate values; it named only two values at which the rule would pick VGGT-Omega.</li>
+                    <li>Selection rules: the 3D and 4D rules are described as fixed in advance, not as pre-registered; they were not registered with a third party.</li>
+                    <li>Uni4D: the page said Uni4D was not part of this comparison; it now reports the Uni4D run made afterwards, in a modified setup.</li>
+                    <li>3D settings: each model's settings are now given, including that VGGT-Omega ran with a checkpoint its authors list as not for benchmarking, and the principal point used for the ground-truth cloud is disclosed (the table still used the original value on that date); three other methods that were run on this scene are now named.</li>
+                    <li>Dust storm: the result is one sample; a repeat on a second computer gave 0.505 m RMSE in the storm.</li>
+                    <li>Race lap: "touches nothing" and "0 contacts" now read as a 2D footprint check; the 3.95 m odometry error is one heading event at the start line, not gradual drift; the first gate set comes from the reference solution's first race script, not from a published gate list.</li>
+                    <li>Rover credit: the Perseverance model is a community Gazebo Fuel model by peci1, built from NASA 3D assets and licensed CC BY 4.0; the page called it NASA's model.</li>
+                    <li>Scripted mapping drive (called the exploration loop before): its three cards showed an early test run whose map was inaccurate; they now show a new run with the same drive commands in the Mars world of the 15-waypoint mission, with its limits stated.</li>
+                    <li>Media labels: four items were re-rendered from the same recorded data with corrected labels. The 3D grid's tag read "best (pre-registered rule)" and now reads "best F-score at 5 cm"; the dust-storm header said real time and now says simulation time; the race-lap overlay called the first gate set the published gate set and gave the 0.6 m/s command cap as top speed; the legend of the 4D top-down still now gives the matched frames among the visible frames.</li>
+                    <li>A link to an unfinished draft page was removed.</li>
+                    <li>Fall 2025 archive tabs: the Quick Start, the robot configuration list, the Mars world install block and the setup steps were corrected, one dust-storm tip was reworded, and the Part B metrics table and submission list are marked as page text, not the grading rubric; each block changed on this date carries a dated line that says what the Fall 2025 text said, except the Part B card, whose bonus sentence now says that its +10 points are the Mars Environment bonus listed on the Assignments page, not the dust-storm card. Other blocks of these tabs were edited after Fall 2025 without such a line, so the tabs are not a verbatim copy of the Fall 2025 page.</li>
+                    <li>Apart from the scripted mapping drive, now shown from a new run, no measured result changed. In the Key results table, the row of the scripted mapping drive (the exploration-loop row before) now gives the new run's results, and the 4D row now gives the full range of gate values instead of two values. The race lap's mean speed is now printed rounded, as 0.45 m/s (it was 0.446 m/s).</li>
+                </ul>
+            </div>
+
+        </section>
+
+        <!-- Quick Start Section -->
+        <div class="alert alert-info-mars text-center mt-4">
+            <h4><i class="fas fa-rocket"></i> Quick Start</h4>
+            <p class="mb-2">Fall 2025 starting points (archive, not a tested recipe):</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <span class="badge bg-primary fs-6 p-2">1. A Husky + UR3 running in ROS 2</span>
+                <span class="badge bg-primary fs-6 p-2">2. Pick a Mars world</span>
+                <span class="badge bg-primary fs-6 p-2">3. Launch, drive, record</span>
+            </div>
+            <p class="small mt-3 mb-0"><em>Corrected 20 December 2026. In Fall 2025 this box read "Get started with Mars exploration in 3 steps" and listed "Clone Husky UR3", "Install Mars Worlds" and "Launch Simulation". These steps cannot be followed from this page: the public Husky + UR3 simulator that the course pages link is a ROS 1 catkin repository (the Assignments page links it with the label "ROS1 to ROS2 adaptation"), and the two repositories that the Fall 2025 Setup tab cloned are not on GitHub today. Course material given only to enrolled students is not described here.</em></p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-pills justify-content-center mb-5" id="projectTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="overview-tab" data-bs-toggle="pill" data-bs-target="#overview" type="button" role="tab" aria-controls="overview" aria-selected="true">
+                    <i class="fas fa-globe-americas"></i> Overview
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="environments-tab" data-bs-toggle="pill" data-bs-target="#environments" type="button" role="tab" aria-controls="environments" aria-selected="false">
+                    <i class="fas fa-globe"></i> Mars Environments
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="setup-tab" data-bs-toggle="pill" data-bs-target="#setup" type="button" role="tab" aria-controls="setup" aria-selected="false">
+                    <i class="fas fa-cog"></i> Setup & Installation
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="slam-tab" data-bs-toggle="pill" data-bs-target="#slam" type="button" role="tab" aria-controls="slam" aria-selected="false">
+                    <i class="fas fa-map"></i> SLAM Tasks
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="troubleshooting-tab" data-bs-toggle="pill" data-bs-target="#troubleshooting" type="button" role="tab" aria-controls="troubleshooting" aria-selected="false">
+                    <i class="fas fa-wrench"></i> Troubleshooting
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="resources-tab" data-bs-toggle="pill" data-bs-target="#resources" type="button" role="tab" aria-controls="resources" aria-selected="false">
+                    <i class="fas fa-book"></i> Resources & Demos
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="showcase-tab" data-bs-toggle="pill" data-bs-target="#showcase" type="button" role="tab" aria-controls="showcase" aria-selected="false">
+                    <i class="fas fa-trophy"></i> Student Showcase
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="projectTabContent">
+
+            <!-- Overview Tab -->
+            <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview-tab" tabindex="0">
+                <h2 class="section-header">Mission Overview</h2>
+                <p class="lead">Assignment 4 (Fall 2025) combined mobile navigation with manipulation in Mars-themed Gazebo worlds.</p>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="feature-card">
+                            <i class="fas fa-robot feature-icon"></i>
+                            <h3>Robot Configuration</h3>
+                            <ul>
+                                <li><strong>Base:</strong> Clearpath Husky (4-wheel differential drive)</li>
+                                <li><strong>Arm:</strong> UR3 6-DOF manipulator</li>
+                                <li><strong>Gripper:</strong> Robotis gripper for sample collection</li>
+                                <li><strong>Sensors:</strong>
+                                    <ul>
+                                        <li>2D lidar (the SLAM input in the reference solution)</li>
+                                        <li>Stereo camera with a depth image (on the reference solution's robot; extra-credit Option A asked for an RGB-D camera)</li>
+                                        <li>IMU</li>
+                                    </ul>
+                                </li>
+                                <li><strong>SLAM:</strong> the Part B requirements on the Assignments page asked for 2D mapping with the laser scanner (the reference solution uses SLAM Toolbox); RTAB-Map with an RGB-D camera was extra-credit Option A</li>
+                            </ul>
+                            <p class="small mb-0"><em>Corrected 20 December 2026. The Fall 2025 version of this list named an RGB-D camera for visual SLAM, a LiDAR for terrain mapping, an IMU for orientation in low gravity, and RTAB-Map or a custom implementation for SLAM. The sensors listed now are those of the reference solution's robot; the Part B requirements on the Assignments page asked for 2D mapping with the laser scanner.</em></p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="feature-card">
+                            <i class="fas fa-globe feature-icon"></i>
+                            <h3>Mars Environment Features</h3>
+                            <ul>
+                                <li><strong>Mars gravity:</strong> about 38% of Earth's (3.711 m/s&sup2; in <code>mars_robots/worlds/mars.world</code> of the linked dual-robot SLAM explorer repo)</li>
+                                <li><strong>Obstacles:</strong> one box-shaped hill and one crater model in that world</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-card mt-4">
+                    <h3>Learning Objectives</h3>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h5>Mobile Navigation</h5>
+                            <ul>
+                                <li>Autonomous path planning</li>
+                                <li>Obstacle avoidance</li>
+                                <li>SLAM in unknown terrain</li>
+                                <li>Navigate through crater fields</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h5>Manipulation Skills</h5>
+                            <ul>
+                                <li>MoveIt2 motion planning</li>
+                                <li>Pick and place operations</li>
+                                <li>Visual servoing</li>
+                                <li>Sample collection</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h5>System Integration</h5>
+                            <ul>
+                                <li>ROS2 architecture design</li>
+                                <li>Sensor fusion techniques</li>
+                                <li>Real-time control systems</li>
+                                <li>Performance optimization</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mars Environments Tab -->
+            <div class="tab-pane fade" id="environments" role="tabpanel" aria-labelledby="environments-tab" tabindex="0">
+                <h2 class="section-header">Mars Gazebo Worlds</h2>
+
+                <div class="feature-card">
+                    <h3>Available Mars Environments</h3>
+
+                    <div class="resource-grid">
+                        <div class="resource-item">
+                            <h4>Dual-Robot Mapping</h4>
+                            <p>Mapping launch from the Mars worlds + dual-robot SLAM explorer repo (Gazebo Classic via gazebo_ros). <em>The final rubric (v11) recommends the Mars Thanksgiving World instead. The repo is a fork of <a href="https://github.com/itsyashk/ros2-dual-robot-slam-explorer">itsyashk/ros2-dual-robot-slam-explorer</a>.</em></p>
+                            <div class="code-block">
+                                <code>ros2 launch mars_robots mapping.launch.py</code>
+                            </div>
+                        </div>
+                        <div class="resource-item">
+                            <h4>Dual-Robot Navigation</h4>
+                            <p>Navigation launch from the Mars worlds + dual-robot SLAM explorer repo (Gazebo Classic via gazebo_ros). <em>The final rubric (v11) recommends the Mars Thanksgiving World instead. The repo is a fork of <a href="https://github.com/itsyashk/ros2-dual-robot-slam-explorer">itsyashk/ros2-dual-robot-slam-explorer</a>.</em></p>
+                            <div class="code-block">
+                                <code>ros2 launch mars_robots navigation.launch.py</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-card mt-4">
+                    <h3>Installing the Mars Worlds</h3>
+                    <div class="code-block">
+                        <code># Clone the Mars worlds + dual-robot SLAM explorer repository
+# (fork of itsyashk/ros2-dual-robot-slam-explorer; rubric v11 recommends the Mars Thanksgiving World instead)
+# It has two differential-drive robots of its own. Its README says ROS 2 Humble or later;
+# it depends on gazebo_ros (Gazebo Classic), which is released for ROS 2 Humble and not for ROS 2 Jazzy,
+# and not on the ros-gz packages of Gazebo Harmonic
+cd ~/assignment4_ws/src
+git clone https://github.com/kulbir-ahluwalia/ros2-dual-robot-slam-explorer.git
+
+# Install dependencies
+cd ~/assignment4_ws
+rosdep install --from-paths src --ignore-src -r -y
+
+# Build the workspace
+colcon build
+source install/setup.bash</code>
+                    </div>
+                    <p class="small mb-0"><em>Archive text, not a tested recipe. Corrected 20 December 2026. In Fall 2025 this block cloned kulbir-ahluwalia/mars_gazebo_worlds, a repository that is not on GitHub today, and LRCJ/GazeboMarsRover2 into ~/ros2_ws. A later edit replaced them with the dual-robot SLAM explorer repository and installed the ros-gz packages, which do not provide the gazebo_ros (Gazebo Classic) package that this repository depends on. gazebo_ros is released for ROS 2 Humble and not for ROS 2 Jazzy, so the Jazzy workspace of the Setup tab has no gazebo_ros package to install. The commands above were not run for this correction.</em></p>
+                </div>
+            </div>
+
+            <!-- Setup & Installation Tab -->
+            <div class="tab-pane fade" id="setup" role="tabpanel" aria-labelledby="setup-tab" tabindex="0">
+                <h2 class="section-header">Complete Setup & Installation</h2>
+                <p class="small"><em>Archive of the Fall 2025 setup notes, with later edits; not a tested recipe. Corrected 20 December 2026. In Fall 2025, Step 1 read "Configure ROS2 Jazzy/Humble with Gazebo Harmonic", and Step 2 cloned kulbir-ahluwalia/husky_ur3_simulation and kulbir-ahluwalia/mars_gazebo_worlds, two repositories that are not on GitHub today; a later edit put husky_ur3_simulator, a ROS 1 catkin repository, into the ROS 2 workspace instead. The public Husky + UR3 simulator is ROS 1 code (the Assignments page links it with the label "ROS1 to ROS2 adaptation"), and the reference solution's ROS 2 packages are not public; course material given only to enrolled students is not described here. The optional dual-robot repository depends on Gazebo Classic (gazebo_ros), which is released for ROS 2 Humble and not for ROS 2 Jazzy, the distribution that Step 1 sources.</em></p>
+
+                <div class="alert-info-mars">
+                    <h5>Prerequisites</h5>
+                    <ul class="mb-0">
+                        <li>Ubuntu 22.04 + ROS 2 Humble + Gazebo Fortress, or Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic (reference solution)</li>
+                        <li>NVIDIA GPU recommended (GTX 1060 or better)</li>
+                        <li>16GB RAM minimum</li>
+                    </ul>
+                </div>
+
+                <div class="timeline mt-4">
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <h4>Step 1: Environment Setup</h4>
+                            <p>ROS 2 Jazzy with Gazebo Harmonic (the reference solution's setup)</p>
+                            <div class="code-block">
+                                <code>source /opt/ros/jazzy/setup.bash
+mkdir -p ~/assignment4_ws/src && cd ~/assignment4_ws</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <h4>Step 2: Clone Repositories</h4>
+                            <p>The Husky + UR3 reference and, optionally, a Mars world repository</p>
+                            <div class="code-block">
+                                <code># ROS 1 reference for the Husky + UR3 (catkin packages, branch noetic-devel): read it, do not add it to the ROS 2 workspace
+git clone https://github.com/kulbir-ahluwalia/husky_ur3_simulator.git ~/husky_ur3_simulator_ros1_reference
+# optional: Mars worlds + dual-robot SLAM explorer (fork of itsyashk/ros2-dual-robot-slam-explorer),
+# Gazebo Classic through gazebo_ros; rubric v11 recommends the Mars Thanksgiving World instead
+cd ~/assignment4_ws/src
+git clone https://github.com/kulbir-ahluwalia/ros2-dual-robot-slam-explorer.git</code>
+                            </div>
+                            <p class="small mb-0"><code>husky_ur3_simulator</code> is a fork of QualiaT/husky_ur3_simulator (MIT licence): the ROS 1 Noetic reference (branch <code>noetic-devel</code>, catkin packages). The Assignments page links it with the label "ROS1 to ROS2 adaptation"; its packages are not ROS 2 packages. The ROS 2 packages of the reference solution are not public.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <h4>Step 3: Install Dependencies</h4>
+                            <p>Install required ROS2 packages</p>
+                            <div class="code-block">
+                                <code>cd ~/assignment4_ws
+sudo rosdep init 2>/dev/null || true
+rosdep update
+rosdep install --from-paths src --ignore-src -r -y
+pip3 install transforms3d</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <h4>Step 4: Build Workspace</h4>
+                            <p>Compile all packages</p>
+                            <div class="code-block">
+                                <code>colcon build
+source install/setup.bash</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-content">
+                            <h4>Step 5: Launch and Drive</h4>
+                            <p>Launch a Mars world (see the Mars Environments tab), then drive the robot from the keyboard (optional).</p>
+                            <div class="code-block">
+                                <code>ros2 run teleop_twist_keyboard teleop_twist_keyboard</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-card mt-4">
+                    <h3>Controller Configuration</h3>
+                    <p>Make sure your controllers.yaml includes the command_interface parameter:</p>
+                    <div class="code-block">
+                        <code>base_controller:
+  ros__parameters:
+    type: diff_drive_controller/DiffDriveController
+    command_interface: "velocity"  # needed for velocity commands
+    left_wheel_names: ["front_left_wheel", "rear_left_wheel"]
+    right_wheel_names: ["front_right_wheel", "rear_right_wheel"]</code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLAM Tasks Tab -->
+            <div class="tab-pane fade" id="slam" role="tabpanel" aria-labelledby="slam-tab" tabindex="0">
+                <h2 class="section-header">SLAM Tasks & Requirements</h2>
+
+                <div class="feature-card" id="part-b-rubric">
+                    <i class="fas fa-tasks feature-icon"></i>
+                    <h3>Assignment 4 Part B: Mars SLAM Challenge (75 points)</h3>
+                    <p>Part B covered sensor fusion (EKF), path planning with obstacle avoidance, 2D SLAM, full-system integration, and a technical report.</p>
+                    <p class="mb-0"><strong>Total: 75 points</strong> (Gradescope), plus the Mars Challenge bonus (+10 points; the Mars Environment bonus listed on the Assignments page, not the dust-storm card below). Part B became optional extra credit on December 7, 2025; rubric v11 (December 8, 2025) offers up to +35 bonus points.</p>
+                </div>
+
+                <div class="feature-card mt-4">
+                    <i class="fas fa-star feature-icon"></i>
+                    <h3>Bonus Challenge: Mars Dust Storm (10 extra points)</h3>
+                    <p>Complete SLAM during a simulated Mars dust storm with reduced visibility.</p>
+                    <p class="small mb-0">The <a href="#ref-part-b-bonus">reference solution</a> includes a dust-storm run. It is a controlled comparison in which SLAM only estimates the pose; the storm run in the video has a pose error of 0.636 m RMSE.</p>
+                </div>
+
+                <div class="feature-card mt-4">
+                    <h3>Performance Metrics</h3>
+                    <p class="small"><em>Archive note. Corrected 20 December 2026. This table, the dust-storm bonus above and the submission list below have been on this page since Fall 2025; they are not the grading rubric. The rubric PDFs of that semester (the last was v11; they are not on this site) used a different point breakdown and asked for a 4-page report, and the 10-point bonus listed on the Assignments page was for completing the tasks in the Mars environment, with an optional race track challenge. A later edit added a line under this table saying that these points were part of the 75-point Part B total; that line is corrected below.</em></p>
+                    <div class="table-responsive">
+                        <table class="table table-mars">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Metric</th>
+                                    <th scope="col">Earth Performance</th>
+                                    <th scope="col">Mars Challenge</th>
+                                    <th scope="col">Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Map Completeness</td>
+                                    <td>>95%</td>
+                                    <td>>90% in Mars terrain</td>
+                                    <td>15</td>
+                                </tr>
+                                <tr>
+                                    <td>Localization Error</td>
+                                    <td>&lt;10cm</td>
+                                    <td>&lt;20cm with reduced traction</td>
+                                    <td>10</td>
+                                </tr>
+                                <tr>
+                                    <td>Loop Closure Success</td>
+                                    <td>100%</td>
+                                    <td>>80% in dust conditions</td>
+                                    <td>10</td>
+                                </tr>
+                                <tr>
+                                    <td>Sample Collection</td>
+                                    <td>N/A</td>
+                                    <td>5+ Mars rocks collected</td>
+                                    <td>15</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="mb-0"><small>The point values in this table sum to 50 and do not match the rubric PDFs.</small></p>
+                </div>
+
+                <div class="alert-mars mt-4">
+                    <h5>Submission Requirements</h5>
+                    <ol class="mb-0">
+                        <li><strong>Rosbag Recording:</strong> 5-minute Mars exploration (include /tf, /map, /odom)</li>
+                        <li><strong>Generated Maps:</strong> 2D occupancy grid + 3D pointcloud of Mars terrain</li>
+                        <li><strong>Video Demo:</strong> Screen recording showing SLAM in action (3-5 minutes)</li>
+                        <li><strong>Technical Report:</strong> 3-page analysis of SLAM performance on Mars</li>
+                        <li><strong>Code:</strong> Your SLAM implementation or configuration files</li>
+                    </ol>
+                </div>
+
+                <div class="alert-success-mars">
+                    <h5>Pro Tips for Success</h5>
+                    <ul class="mb-0">
+                        <li>Start with flat Mars terrain before attempting craters</li>
+                        <li>Tune the loop-closure thresholds for dusty conditions</li>
+                        <li>Implement sensor fusion early to handle wheel slip</li>
+                        <li>Test in Earth gravity first, then switch to Mars</li>
+                        <li>Save intermediate maps in case of crashes</li>
+                    </ul>
+                    <p class="small mt-2 mb-0"><em>Reworded 20 December 2026. In Fall 2025 the second tip read "Use higher loop closure thresholds for dusty conditions". The reference dust-storm comparison ran its clear run and its storm run with the same thresholds, lowered from those of the 15-waypoint mission; that one setting does not show whether higher or lower thresholds work better in dust, so the tip no longer names a direction.</em></p>
+                </div>
+            </div>
+
+            <!-- Troubleshooting Tab -->
+            <div class="tab-pane fade" id="troubleshooting" role="tabpanel" aria-labelledby="troubleshooting-tab" tabindex="0">
+                <h2 class="section-header">Troubleshooting Guide</h2>
+
+                <div class="accordion accordion-mars" id="troubleshootAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#issue1">
+                                Robot not moving (diff_drive_controller issue)
+                            </button>
+                        </h2>
+                        <div id="issue1" class="accordion-collapse collapse show" data-bs-parent="#troubleshootAccordion">
+                            <div class="accordion-body">
+                                <strong>Problem:</strong> The robot doesn't respond to velocity commands<br>
+                                <strong>Solution:</strong> Add <code>command_interface: "velocity"</code> to your controllers.yaml file
+                                <div class="code-block mt-3">
+                                    <code>base_controller:
+  ros__parameters:
+    command_interface: "velocity"  # add this line</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#issue2">
+                                GPU/Qt5 errors on UTM/Virtual Machine
+                            </button>
+                        </h2>
+                        <div id="issue2" class="accordion-collapse collapse" data-bs-parent="#troubleshootAccordion">
+                            <div class="accordion-body">
+                                <strong>Problem:</strong> Gazebo crashes with OpenGL errors<br>
+                                <strong>Solution:</strong> Set software rendering in the terminal before launching Gazebo
+                                <div class="code-block mt-3">
+                                    <code>export LIBGL_ALWAYS_SOFTWARE=1
+export MESA_GL_VERSION_OVERRIDE=3.3</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#issue3">
+                                Wheel Slippage on Mars Terrain
+                            </button>
+                        </h2>
+                        <div id="issue3" class="accordion-collapse collapse" data-bs-parent="#troubleshootAccordion">
+                            <div class="accordion-body">
+                                <strong>Problem:</strong> Reduced traction on sandy Mars surface<br>
+                                <strong>Solution:</strong> Adjust wheel odometry covariance and use IMU fusion
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#issue4">
+                                Low Gravity Arm Control
+                            </button>
+                        </h2>
+                        <div id="issue4" class="accordion-collapse collapse" data-bs-parent="#troubleshootAccordion">
+                            <div class="accordion-body">
+                                <strong>Problem:</strong> UR3 arm overshoots in 38% gravity<br>
+                                <strong>Solution:</strong> Adjust PID gains for Mars gravity
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#issue5">
+                                Visual SLAM in Red Environment
+                            </button>
+                        </h2>
+                        <div id="issue5" class="accordion-collapse collapse" data-bs-parent="#troubleshootAccordion">
+                            <div class="accordion-body">
+                                <strong>Problem:</strong> Feature detection difficult in monochrome Mars environment<br>
+                                <strong>Solution:</strong> Tune visual feature detectors for Mars
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#issue6">
+                                Transform timeout errors
+                            </button>
+                        </h2>
+                        <div id="issue6" class="accordion-collapse collapse" data-bs-parent="#troubleshootAccordion">
+                            <div class="accordion-body">
+                                <strong>Problem:</strong> TF transform lookup fails with timeout<br>
+                                <strong>Solution:</strong> Increase timeout in launch files
+                                <div class="code-block mt-3">
+                                    <code># In your launch file, increase timeout
+transform_timeout = 5.0  # Increase from default 1.0</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resources & Demos Tab -->
+            <div class="tab-pane fade" id="resources" role="tabpanel" aria-labelledby="resources-tab" tabindex="0">
+                <h2 class="section-header">Resources & Demo Materials</h2>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="feature-card">
+                            <h3>Reference Solution Videos</h3>
+                            <p class="small">Reference solution, recorded in simulation; not student submissions. The videos are at the top of this page.</p>
+                            <ul>
+                                <li><a href="#ref-thanksgiving">Mars Thanksgiving world: a flyover of the base and the dinner table</a></li>
+                                <li><a href="#ref-part-a">Part A: Husky + UR3 drive, arm and gripper</a></li>
+                                <li><a href="#ref-part-b">Part B: waypoint missions with live SLAM (Mars Thanksgiving world in RViz and Gazebo, and the Mars world), a scripted mapping drive, its map growing and the saved map</a></li>
+                                <li><a href="#ref-part-b-bonus">Part B bonus: SLAM in a dust storm and a timed race lap</a></li>
+                                <li><a href="#ref-ec-3d">Extra credit: 3D reconstruction from RGB frames, five models against ground truth</a></li>
+                                <li><a href="#ref-ec-4d">Extra credit: 4D dynamic reconstruction</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="feature-card">
+                            <h3>Documentation</h3>
+                            <ul>
+                                <li><a href="#part-b-rubric">Part B: Mars SLAM Challenge points (SLAM Tasks tab)</a></li>
+                                <li><a href="/files/cs498gc/fa25/assignments/assignment4_extra_credit_guide.pdf">Extra Credit Guide (9 pages)</a></li>
+                                <li><a href="/files/cs498gc/fa25/presentations/assignment4_part1_demo_main_VER1.16_PDF_ASSIGNMENT4.pdf">Assignment 4 Slides</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-card mt-4">
+                    <h3>Gripper Control Commands</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>Open Gripper</h4>
+                            <div class="code-block">
+                                <code>ros2 topic pub -1 /rh_p12_rn_position/command std_msgs/msg/Float64 '{data: 0.0}'</code>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>Close Gripper</h4>
+                            <div class="code-block">
+                                <code>ros2 topic pub -1 /rh_p12_rn_position/command std_msgs/msg/Float64 '{data: 1.05}'</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-card mt-4">
+                    <h3>Useful Scripts</h3>
+                    <div class="resource-grid">
+                        <div class="resource-item">
+                            <h4>Launch Script (8 terminals)</h4>
+                            <p>Automated bash script for complete setup</p>
+                            <a href="/files/cs498gc/fa25/assignments/bash_scripts/example_bash_script_for_consistent_ros_launch.sh" class="btn-mars btn-sm">
+                                Download Script
+                            </a>
+                        </div>
+                        <div class="resource-item">
+                            <h4>GPU Test Script</h4>
+                            <p>Check if GPU acceleration is working</p>
+                            <div class="code-block">
+                                <code>glxinfo | grep "OpenGL renderer"</code>
+                            </div>
+                        </div>
+                        <div class="resource-item">
+                            <h4>Controller Check</h4>
+                            <p>Verify controllers are loaded</p>
+                            <div class="code-block">
+                                <code>ros2 control list_controllers</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="resource-grid mt-4">
+                    <div class="resource-item">
+                        <h4>NASA Mars Data</h4>
+                        <ul>
+                            <li><a href="https://mars.nasa.gov/mars2020/">Mars 2020 Perseverance Rover</a></li>
+                            <li><a href="https://www.nasa.gov/mission_pages/msl/index.html">Curiosity Rover Mission</a></li>
+                            <li><a href="https://trek.nasa.gov/mars/">Mars Trek - Explore Mars</a></li>
+                        </ul>
+                    </div>
+                    <div class="resource-item">
+                        <h4>GitHub Repositories</h4>
+                        <ul>
+                            <li><a href="https://github.com/kulbir-ahluwalia/husky_ur3_simulator">Husky UR3 Simulator (course fork, ROS 1 Noetic)</a></li>
+                            <li><a href="https://github.com/kulbir-ahluwalia/ros2-dual-robot-slam-explorer">Mars worlds + dual-robot SLAM explorer</a> (fork of <a href="https://github.com/itsyashk/ros2-dual-robot-slam-explorer">itsyashk/ros2-dual-robot-slam-explorer</a>; rubric v11 recommends the Mars Thanksgiving World instead)</li>
+                            <li><a href="https://github.com/LRCJ/GazeboMarsRover2">Mars Rover Models</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Showcase Tab -->
+            <div class="tab-pane fade" id="showcase" role="tabpanel" aria-labelledby="showcase-tab" tabindex="0">
+                <h2 class="section-header">Student Mars Mission Showcase</h2>
+
+                <div class="alert-mars">
+                    <h4>Fall 2025 showcase (archive)</h4>
+                    <p>During Fall 2025, students were invited to record a 2-minute highlight video of their best Mars navigation, including the autonomous sample collection sequence, and to submit it through Gradescope with the hashtag #MarsCS498GC.</p>
+                    <p class="mb-0">Individual student submissions and results are not published on this page. To see what complete runs look like, watch the <a href="#ta-demos">reference solution</a> at the top of this page.</p>
+                </div>
+
+
+                <div class="feature-card mt-4">
+                    <h3>Challenge Yourself</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>Beginner Challenges</h4>
+                            <ul>
+                                <li>Navigate to 3 waypoints autonomously</li>
+                                <li>Pick up and place a single rock sample</li>
+                                <li>Create a 2D map of the crater</li>
+                                <li>Complete basic teleoperation course</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>Advanced Challenges</h4>
+                            <ul>
+                                <li>Implement visual SLAM with loop closure</li>
+                                <li>Autonomous sample sorting by size</li>
+                                <li>Multi-robot coordination demo</li>
+                                <li>Navigate during dust storm conditions</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Section -->
+        <div class="text-center mt-5 pb-4">
+            <p style="color: rgba(255,255,255,0.75);">
+                CS498GC Mobile Robotics | Fall 2025 | University of Illinois at Urbana-Champaign<br>
+                Professor Girish Chowdhary | TA: Kulbir Singh Ahluwalia
+            </p>
+            <div class="mt-3">
+                <a href="https://campuswire.com" class="btn-mars btn-sm">
+                    <i class="fas fa-comments"></i> Campuswire
+                </a>
+                <a href="https://gradescope.com" class="btn-mars btn-sm">
+                    <i class="fas fa-graduation-cap"></i> Gradescope
+                </a>
+                <a href="index.html" class="btn-mars btn-sm">
+                    <i class="fas fa-home"></i> Course Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container text-center">
+            <span>CS498GC Mobile Robotics - University of Illinois at Urbana-Champaign</span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom animations -->
+    <script>
+        // Motion effects only when the reader has not asked for reduced motion
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            // Animate cards on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.feature-card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.6s ease';
+                observer.observe(card);
+            });
+        }
+
+        // Open the tab that holds an in-page link target (for example #part-b-rubric in the SLAM Tasks tab)
+        function showTabForHash() {
+            if (!location.hash || location.hash.length < 2) return;
+            const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+            if (!target) return;
+            const pane = target.closest('.tab-pane');
+            if (!pane || typeof bootstrap === 'undefined') return;
+            const trigger = document.querySelector('[data-bs-target="#' + pane.id + '"]');
+            if (!trigger) return;
+            bootstrap.Tab.getOrCreateInstance(trigger).show();
+            setTimeout(() => target.scrollIntoView(), 200);
+        }
+        window.addEventListener('hashchange', showTabForHash);
+        showTabForHash();
+    </script>
+</body>
+</html>
